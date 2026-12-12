@@ -55,7 +55,7 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 .cal-nav { display: flex; gap: var(--s3); }
 .link-btn {
   border: 0; background: none; padding: 0; color: var(--primary); font-size: 16px; line-height: 1.5;
-  text-decoration: underline; text-underline-position: from-font;
+  text-decoration: underline; text-underline-position: from-font; white-space: nowrap;
 }
 .link-btn:hover { text-decoration-thickness: 2px; }
 .cal-nav { align-items: center; }
@@ -284,7 +284,9 @@ dialog::backdrop { background: rgba(7, 7, 7, .35); }
 /* ---------------- Responsive (≤1100px: 하단 탭바형) ---------------- */
 @media (max-width: 1100px) {
   .app { display: block; padding: var(--s4) max(24px, env(safe-area-inset-right, 0px)) calc(100px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); }
-  .side { position: static; max-height: none; margin-top: 32px; }
+  .side { position: static; max-height: none; margin-top: var(--s4); }
+  .cell { aspect-ratio: 1 / 1.05; }
+  .cell--extra { display: none; }   /* 다음 달만 있는 마지막 주는 숨겨서 Plan을 위로 */
   .side .tabs, .add-btn { display: none; }
   .panel { overflow: visible; }
   body.tab-total .main { display: none; }
@@ -306,12 +308,17 @@ dialog::backdrop { background: rgba(7, 7, 7, .35); }
   }
 }
 @media (max-width: 720px) {
-  .app { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-top: 16px; }
-  .cal-title { font-size: 22px; }
+  .app { padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-top: 12px; }
+  .main { gap: 6px; }
+  .cal-grid, .weekdays { gap: 3px; }
+  .side { margin-top: var(--s3); gap: 12px; }
+  .cal-header { gap: 8px; }
+  .cal-title { font-size: clamp(18px, 5.4vw, 22px); }
   .link-btn { font-size: 14px; }
-  .cal-nav { gap: 12px; }
+  .cal-nav { gap: 10px; flex: none; }
+  .today-btn { height: 26px; padding: 0 10px; font-size: 13px; }
   .weekdays span { font-size: 12px; }
-  .cell { padding: 4px; gap: 4px; }
+  .cell { aspect-ratio: auto; height: 46px; padding: 4px; gap: 4px; }   /* 모바일: 낮은 칸 + 점 표시 */
   .cell--today { padding: 3px; }
   .cell__num { width: 22px; height: 22px; font-size: 12px; }
   .cell__wedding, .cell__more { display: none; }
@@ -319,6 +326,11 @@ dialog::backdrop { background: rgba(7, 7, 7, .35); }
   .cell-task { height: auto; }
   .cell-task__title { display: none; }
   .card__media { width: 56px; }
+}
+
+@media (max-width: 360px) {
+  .cal-nav { gap: 8px; }
+  .today-btn { padding: 0 8px; }
 }
 
 /* ---------------- Sample-data banner ---------------- */

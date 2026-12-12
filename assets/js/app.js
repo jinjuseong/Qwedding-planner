@@ -57,7 +57,8 @@ const statusBadge = (t) => `<span class="badge badge--${t.status}">${STATUS[t.st
 function rowsThatFit() {
   if (matchMedia('(max-width: 720px)').matches) return 8;          // 모바일은 점으로 표시
   const grid = $('#cal-grid');
-  const cellH = ((grid.clientWidth - 6 * 4) / 7) * (140 / 112);   // Tissa Calendar Day 비율 112:140
+  const ratio = matchMedia('(max-width: 1100px)').matches ? 1.05 : 140 / 112;   // 데스크톱: Tissa Calendar Day 비율 112:140, 태블릿: 조금 낮게
+  const cellH = ((grid.clientWidth - 6 * 4) / 7) * ratio;
   // 위아래 여백 8+8 + 테두리 2, 날짜 배지 28, 간격 4 → 할 일 한 줄 16px + 간격 2px
   return Math.max(3, Math.min(8, Math.floor((cellH - 18 - 28 - 4 + 2) / 18)));
 }
@@ -90,6 +91,7 @@ function renderCalendar() {
 
   const first = new Date(Date.UTC(y, m - 1, 1));
   const start = new Date(first); start.setUTCDate(1 - first.getUTCDay());
+  const weeks = Math.ceil((first.getUTCDay() + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7);   // 이 달에 필요한 주 수 (5 또는 6)
   const byDate = {};
   dayTasks = byDate;
   for (const t of S.tasks) { const d = dateOf(t); if (d) (byDate[d] ||= []).push(t); }
@@ -103,7 +105,7 @@ function renderCalendar() {
     const isWedding = key === S.project.wedding_date;
     const active = view.day;   // 선택한 날짜에만 검은 테두리 (오늘은 TODAY 표시만)
     const cls = ['cell', inMonth ? '' : 'cell--other', key === today ? 'cell--today' : '',
-      isWedding ? 'cell--wedding' : '', inMonth && key === active ? 'cell--active' : ''].filter(Boolean).join(' ');
+      isWedding ? 'cell--wedding' : '', inMonth && key === active ? 'cell--active' : '', i >= weeks * 7 ? 'cell--extra' : ''].filter(Boolean).join(' ');
     const cap = maxRows;   // "+N건 더"는 날짜 옆에 표시하므로 줄을 차지하지 않음
     const shown = inMonth ? tasks.slice(0, cap) : [];
     const label = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일${tasks.length ? `, 할 일 ${tasks.length}건` : ''}`;
