@@ -8,7 +8,6 @@
 - Monthly 탭: D-day, 이번 달 진행률, todo/doing/done 개수, 일·담당·상태 필터, 완료 체크
 - Total 탭: 전체 todo/doing/done, 담당·중요도 필터, 월별 그룹 목록
 - 카드 펼치기(∨): 설명, 상태·담당·중요도·날짜·비용·업체·예약 링크·메모 편집, 선행/후속 작업 이동, 삭제
-- 실내 촬영(WED-011) 카드에서 촬영일 확정 → 6·4·3·2·1주 전 준비 마감일 자동 계산
 - + 버튼: 할 일 추가
 
 ## 구조
@@ -40,7 +39,7 @@ scripts/generate-seed.mjs  wedding.json → seed.sql
 로그인 없이 누구나 조회·추가·수정·삭제할 수 있는 **공개 편집** 방식입니다. 사이트 주소를 아는 사람은 모두 편집할 수 있습니다.
 
 1. Supabase SQL Editor에서 `supabase/setup-all.sql` 하나만 실행 (테이블 + 공개 권한 + 초기 데이터)
-   - 어떤 상태에서든 다시 실행 가능. 단, 할 일 데이터는 MD 원본 상태로 초기화됩니다.
+   - 어떤 상태에서든 다시 실행 가능. 단, 할 일 데이터는 `data/wedding.json`(체크리스트 CSV) 상태로 초기화됩니다.
 2. `assets/js/config.js`에 Project URL과 anon(public) 키 입력 → push 하면 자동 배포
 
 ### 테이블
@@ -58,9 +57,15 @@ scripts/generate-seed.mjs  wedding.json → seed.sql
 | `v_task_blockers`, `v_budget_summary` | 막힌 작업 / 예산 집계 뷰 |
 
 ## 데이터 수정
-`data/wedding.json` 을 고친 뒤 `node scripts/generate-seed.mjs` 로 `seed.sql` 을 다시 생성합니다.
-로컬 모드에서는 브라우저 저장값(localStorage `wedding-planner-2027:v1`)을 지우면 새 JSON 이 반영됩니다.
+할 일 목록은 웨딩 체크리스트 CSV(열: 항목, 비고, 시작 순서, 완료일, 진행상태)에서 가져옵니다. 결제내역 열은 가져오지 않습니다.
 
-## 원본 md 대비 추가·해석한 부분
-- `WED-045` 실내 촬영 헤어·메이크업 확정, `WED-046` 실내 촬영 최종 점검: 구현 노트의 상대 마감일 규칙(3주 전·1주 전)에 대응하는 작업이 없어 추가. 마감일은 촬영일 확정 전까지 `null`.
-- 날짜 미정 항목(`WED-044` 신혼여행 출발 등)은 임의로 확정하지 않고 가안/미정으로 표시.
+```bash
+node scripts/import-checklist.mjs 웨딩_체크리스트.csv   # data/wedding.json 의 tasks 교체
+node scripts/generate-seed.mjs                         # supabase/seed.sql 재생성
+```
+
+- 진행상태: 완료→DONE, 진행중→DOING, 예정→PLANNED, 미지정→TODO
+- 비고 → 설명(첫 URL은 링크 칸에도 저장), 시작 순서 → 메모(`시작 시기: …`), 완료일 → 마감일
+- 분류·담당은 항목 이름으로 자동 지정(예: 혼주 → 가족, 신랑 예복 → 신랑). 화면에서 수정할 수 있습니다.
+
+로컬 모드에서는 브라우저 저장값(localStorage `wedding-planner-2027:v1`)을 지우면 새 JSON 이 반영됩니다.

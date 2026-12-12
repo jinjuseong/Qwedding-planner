@@ -34,7 +34,7 @@ out.push(`\ninsert into tasks (project_id, ${cols.join(', ')}) values`);
 out.push(data.tasks.map(t => `  ('${PID}', ${cols.map(c => q(t[c])).join(', ')})`).join(',\n') + ';');
 
 const deps = data.tasks.flatMap(t => (t.depends_on || []).map(d => `  ('${PID}', ${q(t.id)}, ${q(d)})`));
-out.push(`\ninsert into task_dependencies (project_id, task_id, depends_on_id) values\n${deps.join(',\n')};`);
+if (deps.length) out.push(`\ninsert into task_dependencies (project_id, task_id, depends_on_id) values\n${deps.join(',\n')};`);
 
 const scols = ['kind','vendor','vendor_selected','photographer','vendor_booking_required','shoot_date','shoot_date_status','outfit_source','target_completion_date','edited_photo_target_date','window_start','window_end','location_mood','location','backup_date'];
 out.push(`\ninsert into shoots (project_id, ${scols.join(', ')}, notes) values`);

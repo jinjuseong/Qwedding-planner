@@ -120,7 +120,7 @@ create table if not exists relative_deadline_rules (
   offset_days integer not null,
   task_id     text,
   primary key (project_id, key),
-  foreign key (project_id, task_id) references tasks(project_id, id) on delete set null
+  foreign key (project_id, task_id) references tasks(project_id, id) on delete set null (task_id)
 );
 
 -- 반복 작업 규칙 (단발 작업과 분리). rrule 은 RFC 5545 형식 문자열.
