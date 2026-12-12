@@ -286,6 +286,7 @@ function openAdd() {
 }
 
 function bind() {
+  $('#today-btn').addEventListener('click', () => { const t = todayISO(); view.day = ''; setMonth(+t.slice(0, 4), +t.slice(5, 7)); });
   $('#prev-month').addEventListener('click', () => shiftMonth(-1));
   $('#next-month').addEventListener('click', () => shiftMonth(1));
   if (matchMedia('(hover: hover)').matches) {
