@@ -49,11 +49,11 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 .app { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: 100vh; min-height: 720px; }
 
 /* ---------------- Main / calendar ---------------- */
-.main { display: flex; flex-direction: column; padding: 28px 34px 32px; min-width: 0; overflow: hidden; }
+.main { display: flex; flex-direction: column; padding: 28px 34px 32px; min-width: 0; overflow-x: hidden; overflow-y: auto; }
 .cal-header { display: flex; justify-content: space-between; align-items: flex-start; }
 .eyebrow { font-size: 9px; line-height: 13.5px; font-weight: 700; letter-spacing: 1.62px; color: var(--ink-4); white-space: nowrap; }
 .cal-month-ko {
-  font-size: 126px; line-height: 113.4px; font-weight: 700; letter-spacing: -11.34px;
+  font-size: 119px; line-height: 107px; font-weight: 700; letter-spacing: -10.7px;   /* 126px → 119px (약 5pt 축소) */
   margin: 3px 0 0 -5px; white-space: nowrap; font-family: 'DM Sans', 'Pretendard', sans-serif;
 }
 .cal-header__right { display: flex; flex-direction: column; align-items: flex-end; padding-top: 14px; }
@@ -71,27 +71,29 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 
 .cal-grid {
   flex: 1; min-height: 0; margin-top: 7px;
-  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 7px;
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(100px, 1fr)); gap: 7px;   /* 칸마다 할 일 3줄은 보이도록 최소 높이 */
 }
 .cell {
   position: relative; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch;
-  min-height: 76px; min-width: 0; padding: 20px 9px; text-align: left;
+  min-height: 76px; min-width: 0; padding: 10px 8px; text-align: left; justify-content: flex-start; gap: 4px;
   background: var(--cell); border: 1px solid transparent; border-radius: 14px; overflow: hidden;
 }
 .cell:hover { border-color: var(--line); }
 .cell:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .cell--active, .cell--active:hover { border-color: var(--ink); }   /* Figma TODAY 칸과 같은 선택 표시 */
 .cell--other { opacity: .28; }
-.cell__num { font-size: 50px; line-height: 17px; font-weight: 900; letter-spacing: -0.85px; white-space: nowrap; }
+.cell__num { font-size: 28px; line-height: 28px; font-weight: 900; letter-spacing: -0.85px; white-space: nowrap; }
 .cell--other .cell__num { font-size: 17px; }
 .cell__today { position: absolute; top: 10px; right: 10px; font-size: 7px; line-height: 10.5px; font-weight: 700; letter-spacing: 0.7px; color: var(--accent); }
 .cell__wedding { position: absolute; top: 10px; right: 10px; font-size: 7px; line-height: 10.5px; font-weight: 700; letter-spacing: 0.7px; color: var(--both); }
 .cell--wedding { background: var(--white); }
 .cell__tasks { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .cell-task { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
-.cell-task__title { font-size: 10px; line-height: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cell-task { min-height: 14px; }
+.cell-task .badge { min-height: 14px; padding: 0 5px; border-radius: 4px; }
+.cell-task__title { font-size: 10px; line-height: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cell-task--done .cell-task__title { color: var(--muted-text); text-decoration: line-through; }
-.cell__more { font-size: 8px; line-height: 12px; font-weight: 600; color: var(--ink-2); }
+.cell__more { position: absolute; top: 24px; right: 9px; font-size: 8px; line-height: 12px; font-weight: 600; color: var(--ink-2); }   /* 날짜 줄 오른쪽 → 할 일 3줄 자리 유지 */
 
 /* ---------------- Badges ---------------- */
 .badge {

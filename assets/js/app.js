@@ -50,7 +50,8 @@ function rowsThatFit() {
   if (matchMedia('(max-width: 720px)').matches) return 8;          // 모바일은 점으로 표시
   const grid = $('#cal-grid');
   const cellH = (grid.clientHeight - 7 * 5) / 6;
-  return Math.max(1, Math.min(6, Math.floor((cellH - 20 - 17 - 44) / 17)));
+  // 위아래 여백 10+10, 날짜 28, 간격 4 → 할 일 한 줄 14px + 간격 2px
+  return Math.max(3, Math.min(6, Math.floor((cellH - 10 - 28 - 4 - 10 + 2) / 16)));
 }
 
 function renderCalendar() {
@@ -74,7 +75,7 @@ function renderCalendar() {
     const active = view.day;   // 선택한 날짜에만 검은 테두리 (오늘은 TODAY 표시만)
     const cls = ['cell', inMonth ? '' : 'cell--other', key === today ? 'cell--today' : '',
       isWedding ? 'cell--wedding' : '', inMonth && key === active ? 'cell--active' : ''].filter(Boolean).join(' ');
-    const cap = tasks.length > maxRows ? maxRows - 1 : maxRows;   // "+N건 더" 줄 자리 확보
+    const cap = maxRows;   // "+N건 더"는 날짜 옆에 표시하므로 줄을 차지하지 않음
     const shown = inMonth ? tasks.slice(0, cap) : [];
     const label = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일${tasks.length ? `, 할 일 ${tasks.length}건` : ''}`;
     html += `<button class="${cls}" data-date="${key}" role="gridcell" aria-label="${label}" aria-selected="${inMonth && view.day === key}">
