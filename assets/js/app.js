@@ -37,6 +37,10 @@ const noteOf = (t) => {
   if (!memo || memo.includes(desc)) return memo || desc;
   return `${desc}\n${memo}`;
 };
+// "시작 시기: ○○" 줄은 메모에 저장되어 있음 → 별도 칸으로 보여주고, 저장할 때 메모 끝줄로 되돌림
+const START_RE = /^\s*시작 시기\s*:\s*(.*)$/m;
+const startOf = (t) => (START_RE.exec(noteOf(t))?.[1] || '').trim();
+const memoOf = (t) => noteOf(t).replace(START_RE, '').replace(/\n{2,}/g, '\n').trim();
 const matchQ = (t) => !F.q || [t.title, t.description, t.vendor, t.memo, t.id].some(v => String(v ?? '').toLowerCase().includes(F.q));
 
 function toast(msg) {
@@ -72,8 +76,8 @@ function showTip(cell) {
   tip.innerHTML = `<p class="tip__date">${+key.slice(5, 7)}월 ${+key.slice(8)}일 (${weekday(key)}) · ${tasks.length}건</p>
     <ul>${tasks.map(t => `<li class="${t.status === 'done' ? 'tip--done' : ''}">
       <i class="dot dot--${t.owner}"></i>
-      <span><b>${esc(t.title)}</b><small>${OWNER[t.owner] || t.owner} · ${STATUS_KO[t.status] || t.status}</small>
-      ${noteOf(t) ? `<em>${esc(noteOf(t))}</em>` : ''}</span></li>`).join('')}</ul>`;
+      <span><b>${esc(t.title)}</b><small>${OWNER[t.owner] || t.owner} · ${STATUS_KO[t.status] || t.status}${startOf(t) ? ` · 시작 ${esc(startOf(t))}` : ''}</small>
+      ${memoOf(t) ? `<em>${esc(memoOf(t))}</em>` : ''}</span></li>`).join('')}</ul>`;
   tip.hidden = false;
   const r = cell.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 8;
   let x = r.right + gap; if (x + w > innerWidth - 8) x = r.left - gap - w;
@@ -162,6 +166,7 @@ function detail(t) {
       <label class="field">중요도<select name="priority">${opts(PRIORITY, t.priority)}</select></label>
     </div>
     <div class="field-row">
+      <label class="field">시작 시기<input name="__start" value="${esc(startOf(t))}" placeholder="예: 4~5개월 전" maxlength="40"></label>
       <label class="field">마감일<input type="date" name="due_date" value="${t.due_date || ''}"></label>
       <label class="field">실제 비용(원)<input type="number" min="0" step="1000" name="actual_cost_krw" value="${t.actual_cost_krw ?? ''}"></label>
     </div>
@@ -169,7 +174,7 @@ function detail(t) {
       <label class="field">업체<input name="vendor" value="${esc(t.vendor)}"></label>
       <label class="field">예약 링크<input type="url" name="booking_url" value="${esc(t.booking_url)}" placeholder="https://"></label>
     </div>
-    <label class="field">메모<textarea class="memo" name="memo" rows="7">${esc(noteOf(t))}</textarea></label>
+    <label class="field">메모<textarea class="memo" name="memo" rows="7">${esc(memoOf(t))}</textarea></label>
     ${t.depends_on?.length ? `<div class="field">선행 작업<div class="deps">${t.depends_on.map(dep).join('')}</div></div>` : ''}
     ${dependents.length ? `<div class="field">후속 작업<div class="deps">${dependents.map(x => dep(x.id)).join('')}</div></div>` : ''}
     ${t.updated_by ? `<p class="detail__meta">최근 수정 ${esc(t.updated_by)}</p>` : ''}
@@ -253,6 +258,8 @@ function saveForm(form) {
   const id = form.dataset.form, fd = new FormData(form), patch = {};
   for (const k of ['status', 'owner', 'priority', 'vendor', 'booking_url', 'memo', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;   // 시작일·예상 비용은 화면에서 뺐으므로 기존 값 유지
   patch.description = null;   // 설명 내용은 메모 칸에 합쳐져 저장됨
+  const start = (fd.get('__start') || '').trim();
+  patch.memo = [patch.memo, start && `시작 시기: ${start}`].filter(Boolean).join('\n') || null;
   for (const k of ['actual_cost_krw']) { const v = fd.get(k); patch[k] = v === '' || v === null ? null : Math.max(0, Math.round(+v)); }
   const shoot = fd.has('__shoot_date') ? (fd.get('__shoot_date') || null) : undefined;
   const shootChanged = shoot !== undefined && shoot !== (S.shoots.indoor?.shoot_date || null);
