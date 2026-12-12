@@ -162,18 +162,14 @@ function detail(t) {
       <label class="field">중요도<select name="priority">${opts(PRIORITY, t.priority)}</select></label>
     </div>
     <div class="field-row">
-      <label class="field">시작일<input type="date" name="start_date" value="${t.start_date || ''}"></label>
       <label class="field">마감일<input type="date" name="due_date" value="${t.due_date || ''}"></label>
-    </div>
-    <div class="field-row">
-      <label class="field">예상 비용(원)<input type="number" min="0" step="1000" name="estimated_cost_krw" value="${t.estimated_cost_krw ?? ''}"></label>
       <label class="field">실제 비용(원)<input type="number" min="0" step="1000" name="actual_cost_krw" value="${t.actual_cost_krw ?? ''}"></label>
     </div>
     <div class="field-row">
       <label class="field">업체<input name="vendor" value="${esc(t.vendor)}"></label>
       <label class="field">예약 링크<input type="url" name="booking_url" value="${esc(t.booking_url)}" placeholder="https://"></label>
     </div>
-    <label class="field">메모<textarea name="memo">${esc(noteOf(t))}</textarea></label>
+    <label class="field">메모<textarea class="memo" name="memo" rows="7">${esc(noteOf(t))}</textarea></label>
     ${t.depends_on?.length ? `<div class="field">선행 작업<div class="deps">${t.depends_on.map(dep).join('')}</div></div>` : ''}
     ${dependents.length ? `<div class="field">후속 작업<div class="deps">${dependents.map(x => dep(x.id)).join('')}</div></div>` : ''}
     ${t.updated_by ? `<p class="detail__meta">최근 수정 ${esc(t.updated_by)}</p>` : ''}
@@ -255,10 +251,9 @@ function shiftMonth(delta) { const d = new Date(Date.UTC(view.y, view.m - 1 + de
 
 function saveForm(form) {
   const id = form.dataset.form, fd = new FormData(form), patch = {};
-  for (const k of ['status', 'owner', 'priority', 'vendor', 'booking_url', 'memo', 'start_date', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;
+  for (const k of ['status', 'owner', 'priority', 'vendor', 'booking_url', 'memo', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;   // 시작일·예상 비용은 화면에서 뺐으므로 기존 값 유지
   patch.description = null;   // 설명 내용은 메모 칸에 합쳐져 저장됨
-  for (const k of ['estimated_cost_krw', 'actual_cost_krw']) { const v = fd.get(k); patch[k] = v === '' || v === null ? null : Math.max(0, Math.round(+v)); }
-  if (patch.start_date && patch.due_date && patch.start_date > patch.due_date) { toast('시작일이 마감일보다 늦습니다'); return; }
+  for (const k of ['actual_cost_krw']) { const v = fd.get(k); patch[k] = v === '' || v === null ? null : Math.max(0, Math.round(+v)); }
   const shoot = fd.has('__shoot_date') ? (fd.get('__shoot_date') || null) : undefined;
   const shootChanged = shoot !== undefined && shoot !== (S.shoots.indoor?.shoot_date || null);
   safe(async () => {

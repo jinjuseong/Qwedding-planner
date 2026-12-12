@@ -248,6 +248,7 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--primary); }
 .field textarea { resize: vertical; min-height: 64px; }
+.field textarea.memo { min-height: 160px; line-height: 1.6; }
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--s2); }
 .deps { display: flex; flex-wrap: wrap; gap: 4px; }
 .deps .badge { cursor: pointer; border: 0; }
