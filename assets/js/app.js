@@ -29,7 +29,7 @@ const statusGroup = (s) => s === 'done' ? 'done' : s === 'in_progress' ? 'in_pro
 
 let S;                                   // state
 const view = { y: 0, m: 0, day: '', tab: 'monthly', openId: null };
-const F = { ownerM: '', statusM: '', ownerT: '', monthT: '', q: '' };
+const F = { ownerM: '', statusM: '', ownerT: '', monthT: '', statusT: '', q: '' };
 const matchQ = (t) => !F.q || [t.title, t.description, t.vendor, t.memo, t.id].some(v => String(v ?? '').toLowerCase().includes(F.q));
 
 function toast(msg) {
@@ -218,8 +218,9 @@ function renderTotal() {
   $('#f-owner-t').innerHTML = opts(OWNER, F.ownerT, '담당 전체');
   const months = [...new Set(S.tasks.map(t => dateOf(t)?.slice(0, 7) || 'none'))].sort();   // 'none'(날짜 미정)은 맨 뒤
   $('#f-month-t').innerHTML = opts(Object.fromEntries(months.map(k => [k, k === 'none' ? '날짜 미정' : `${k.slice(0, 4)}년 ${+k.slice(5)}월`])), F.monthT, '월 전체');
+  $('#f-status-t').innerHTML = opts(STATUS_KO, F.statusT, '상태 전체');
   const inMonth = (t) => !F.monthT || (F.monthT === 'none' ? !dateOf(t) : dateOf(t)?.startsWith(F.monthT));
-  const list = S.tasks.filter(t => matchQ(t) && (!F.ownerT || t.owner === F.ownerT) && inMonth(t))
+  const list = S.tasks.filter(t => matchQ(t) && (!F.ownerT || t.owner === F.ownerT) && (!F.statusT || t.status === F.statusT) && inMonth(t))
     .sort((a, b) => (dateOf(a) || '9999').localeCompare(dateOf(b) || '9999') || a.id.localeCompare(b.id));
   const groups = new Map();
   for (const t of list) { const k = dateOf(t) ? dateOf(t).slice(0, 7) : 'none'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -309,6 +310,7 @@ function bind() {
   $('#f-status-m').addEventListener('change', (e) => { F.statusM = e.target.value; renderMonthly(); });
   $('#f-owner-t').addEventListener('change', (e) => { F.ownerT = e.target.value; renderTotal(); });
   $('#f-month-t').addEventListener('change', (e) => { F.monthT = e.target.value; renderTotal(); });
+  $('#f-status-t').addEventListener('change', (e) => { F.statusT = e.target.value; renderTotal(); });
   for (const id of ['#q', '#q-t']) $(id).addEventListener('input', (e) => {   // Monthly·Total 검색창은 같은 검색어를 공유
     for (const o of ['#q', '#q-t']) if ($(o) !== e.target) $(o).value = e.target.value;
     F.q = e.target.value.trim().toLowerCase(); renderMonthly(); renderTotal();
