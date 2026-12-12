@@ -19,11 +19,12 @@
   --radius-card: 24px;                    /* --tissa-card-radius */
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px;
 
-  /* 담당자 색 */
-  --groom: #2d4af0;
-  --bride: #d63d00;
-  --both: #9b2df0;
-  --other: #70716c;
+  /* 담당자 색 — 오프화이트·주황 톤에 맞춘 차분한 채도 (흰 글씨 대비 4.5:1 이상) */
+  --groom: #b5571c;   /* 신랑: 번트 오렌지 (포인트 주황보다 한 톤 깊게) */
+  --bride: #7b5aa6;   /* 신부: 더스티 퍼플 */
+  --both: #2e7a74;    /* 둘이: 딥 틸 (주황의 보색 계열) */
+  --family: #7f6d55;  /* 가족: 웜 토프 */
+  --other: #70716c;   /* 업체 */
 
   --todo-bg: #e8efff;  --todo-ink: #2247a6;
   --doing-bg: #fff0e8; --doing-ink: #a64a22;
@@ -95,6 +96,7 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 .dot--groom { background: var(--groom); }
 .dot--bride { background: var(--bride); }
 .dot--couple { background: var(--both); }
+.dot--family { background: var(--family); }
 .cell-task--done .dot { opacity: .35; }
 
 /* 날짜 칸 호버 툴팁 */
@@ -122,7 +124,8 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 .badge--groom { background: var(--groom); }
 .badge--bride { background: var(--bride); }
 .badge--couple { background: var(--both); }
-.badge--family, .badge--vendor { background: var(--other); }
+.badge--family { background: var(--family); }
+.badge--vendor { background: var(--other); }
 .badge--date { background: var(--bg); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--border); }
 .badge--todo { background: var(--todo-bg); color: var(--todo-ink); }
 .badge--in_progress { background: var(--doing-bg); color: var(--doing-ink); }
