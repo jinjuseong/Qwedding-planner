@@ -130,9 +130,8 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 .tab[aria-selected="false"] { opacity: .65; }
 .tab[aria-selected="false"]:hover { opacity: .8; }
 
-.search-row { display: flex; gap: var(--s2); flex: none; }
 .search {
-  flex: 1; min-width: 0; height: 40px; padding: 0 var(--s3); border: 1px solid var(--border); border-radius: var(--radius);
+  display: block; width: 100%; margin-top: var(--s2); height: 40px; padding: 0 var(--s3); border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--placeholder); font-size: 15px; outline: none;
 }
 .search:focus { border-color: var(--primary); background: var(--bg); }

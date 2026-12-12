@@ -280,7 +280,10 @@ function bind() {
   $('#f-status-m').addEventListener('change', (e) => { F.statusM = e.target.value; renderMonthly(); });
   $('#f-owner-t').addEventListener('change', (e) => { F.ownerT = e.target.value; renderTotal(); });
   $('#f-priority-t').addEventListener('change', (e) => { F.priorityT = e.target.value; renderTotal(); });
-  $('#q').addEventListener('input', (e) => { F.q = e.target.value.trim().toLowerCase(); renderMonthly(); renderTotal(); });
+  for (const id of ['#q', '#q-t']) $(id).addEventListener('input', (e) => {   // Monthly·Total 검색창은 같은 검색어를 공유
+    for (const o of ['#q', '#q-t']) if ($(o) !== e.target) $(o).value = e.target.value;
+    F.q = e.target.value.trim().toLowerCase(); renderMonthly(); renderTotal();
+  });
 
   $('.sidebar').addEventListener('click', (e) => {
     const tog = e.target.closest('[data-toggle]');

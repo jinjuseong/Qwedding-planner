@@ -38,9 +38,6 @@
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-monthly" aria-selected="true" aria-controls="panel-monthly">Monthly</button>
         <button class="tab" role="tab" id="tab-total" aria-selected="false" aria-controls="panel-total">Total</button>
-      </div>
-      <div class="search-row">
-        <input class="search" type="search" id="q" placeholder="할 일 검색" aria-label="할 일 검색">
         <button class="add-btn" id="fab" aria-label="할 일 추가">+ 추가</button>
       </div>
       <div class="sidebar">
@@ -54,6 +51,7 @@
             <label class="select"><select id="f-owner-m" aria-label="담당 필터"></select></label>
             <label class="select"><select id="f-status-m" aria-label="상태 필터"></select></label>
           </div>
+          <input class="search" type="search" id="q" placeholder="할 일 검색" aria-label="할 일 검색">
           <ul class="task-list" id="month-list"></ul>
         </section>
 
@@ -63,6 +61,7 @@
             <label class="select"><select id="f-owner-t" aria-label="담당 필터"></select></label>
             <label class="select"><select id="f-priority-t" aria-label="중요도 필터"></select></label>
           </div>
+          <input class="search" type="search" id="q-t" placeholder="할 일 검색" aria-label="할 일 검색">
           <div id="total-list"></div>
         </section>
       </div>
