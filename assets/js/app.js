@@ -1,4 +1,5 @@
-import { store } from './store.js';
+import { store as remoteOrLocal, LocalStore } from './store.js';
+let store = remoteOrLocal;
 
 /* ---------------- Labels ---------------- */
 const OWNER = { couple: '둘이', bride: '신부', groom: '신랑', family: '가족', vendor: '업체' };
@@ -312,13 +313,30 @@ function bind() {
 
 }
 
+function showBanner(html) {
+  const el = document.createElement('div');
+  el.className = 'banner'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span>${html}</span><button type="button" aria-label="닫기">×</button>`;
+  el.querySelector('button').onclick = () => el.remove();
+  document.body.prepend(el);
+}
+
 /* ---------------- Boot ---------------- */
 async function boot() {
   const t = todayISO();
   view.y = +t.slice(0, 4); view.m = +t.slice(5, 7);
   bind();
   try {
-    await store.init();
+    try {
+      await store.init();
+    } catch (e) {
+      if (store.mode !== 'remote') throw e;
+      // DB 연결 실패 → 샘플 데이터(data/wedding.json)로 예시 화면 표시
+      console.warn('Supabase 연결 실패, 샘플 데이터로 전환:', e);
+      store = new LocalStore();
+      await store.init();
+      showBanner(`DB 연결이 끊겨 <b>샘플 데이터</b>로 표시 중입니다. 수정 내용은 이 브라우저에만 저장됩니다.<small>${esc(e.message || String(e))}</small>`);
+    }
     S = store.state;
     render();
     store.subscribe(() => { S = store.state; render(); });

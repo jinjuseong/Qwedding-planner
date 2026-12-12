@@ -22,7 +22,7 @@ export function applyRelativeDeadlines(state) {
 /* ------------------------------------------------------------------ */
 /* Local adapter: JSON 원본 + localStorage                             */
 /* ------------------------------------------------------------------ */
-class LocalStore {
+export class LocalStore {
   mode = 'local';
   async init() {
     let saved = null;
@@ -67,7 +67,11 @@ class RemoteStore {
     const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm');
     // 로그인 없이 공개 접근 (DB 권한 정책이 anon 읽기/쓰기를 허용)
     this.sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
-    await this.load();
+    // 서버가 멈춰 있으면(일시정지 등) 오래 기다리지 않고 샘플 데이터로 전환
+    await Promise.race([
+      this.load(),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Supabase 응답 시간 초과')), 8000)),
+    ]);
     return { user: null };
   }
   async load() {
