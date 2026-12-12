@@ -146,7 +146,6 @@ function detail(t) {
   const dependents = S.tasks.filter(x => (x.depends_on || []).includes(t.id));
   const dep = (id) => { const o = S.tasks.find(x => x.id === id); return `<button type="button" class="badge ${o?.status === 'done' ? 'badge--done' : 'badge--date'}" data-goto="${id}">${id} ${esc(o?.title || '')}</button>`; };
   return `<form class="detail" data-form="${t.id}">
-    <p class="detail__meta">${t.id} · ${CATEGORY[t.category] || t.category}${t.vendor ? ' · ' + esc(t.vendor) : ''}</p>
     ${t.description ? `<p class="detail__desc">${esc(t.description)}</p>` : ''}
     ${rule && !isShoot ? `<p class="detail__note">실내 촬영일 기준 ${-rule.offset_days / 7}주 전 마감 규칙이 적용됩니다. 촬영일을 확정하면 마감일이 자동 계산됩니다.</p>` : ''}
     ${isShoot ? `<label class="field">실내 촬영일 확정 (관련 준비 마감일 자동 계산)
