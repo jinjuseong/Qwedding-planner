@@ -97,6 +97,23 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 .dot--couple { background: var(--both); }
 .cell-task--done .dot { opacity: .35; }
 
+/* 날짜 칸 호버 툴팁 */
+.tip {
+  position: fixed; z-index: 30; width: 280px; max-height: min(420px, calc(100vh - 16px)); overflow: auto; pointer-events: none;
+  padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+  box-shadow: 0 8px 28px rgba(7, 7, 7, .14);
+}
+.tip[hidden] { display: none; }
+.tip__date { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+.tip ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.tip li { display: flex; gap: 8px; align-items: flex-start; }
+.tip li .dot { margin-top: 7px; }
+.tip li span { display: flex; flex-direction: column; min-width: 0; }
+.tip b { font-size: 14px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.tip small { font-size: 12px; color: var(--ink-3); }
+.tip em { font-style: normal; font-size: 12px; line-height: 1.45; color: var(--ink-2); margin-top: 2px; overflow-wrap: anywhere; }
+.tip--done b { color: var(--ink-3); text-decoration: line-through; }
+
 /* ---------------- Badges ---------------- */
 .badge {
   display: inline-flex; align-items: center; min-height: 20px; padding: 0 8px; border-radius: 9999px; flex: none;

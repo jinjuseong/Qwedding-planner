@@ -55,6 +55,27 @@ function rowsThatFit() {
   return Math.max(3, Math.min(8, Math.floor((cellH - 18 - 28 - 4 + 2) / 18)));
 }
 
+let dayTasks = {};
+
+/* 날짜 칸 호버 툴팁: 그날 할 일 전체 내용 */
+function showTip(cell) {
+  const tip = $('#tip'), key = cell.dataset.date;
+  const tasks = cell.classList.contains('cell--other') ? [] : (dayTasks[key] || []).slice().sort((a, b) => (a.status === 'done') - (b.status === 'done'));
+  if (!tasks.length) return hideTip();
+  tip.innerHTML = `<p class="tip__date">${+key.slice(5, 7)}월 ${+key.slice(8)}일 (${weekday(key)}) · ${tasks.length}건</p>
+    <ul>${tasks.map(t => `<li class="${t.status === 'done' ? 'tip--done' : ''}">
+      <i class="dot dot--${t.owner}"></i>
+      <span><b>${esc(t.title)}</b><small>${OWNER[t.owner] || t.owner} · ${STATUS_KO[t.status] || t.status}</small>
+      ${t.description ? `<em>${esc(t.description)}</em>` : ''}</span></li>`).join('')}</ul>`;
+  tip.hidden = false;
+  const r = cell.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 8;
+  let x = r.right + gap; if (x + w > innerWidth - 8) x = r.left - gap - w;
+  x = Math.max(8, x);
+  const y = Math.max(8, Math.min(r.top, innerHeight - h - 8));
+  tip.style.left = `${x}px`; tip.style.top = `${y}px`;
+}
+function hideTip() { $('#tip').hidden = true; }
+
 function renderCalendar() {
   const { y, m } = view, today = todayISO(), maxRows = rowsThatFit();
   $('#month-en').textContent = MONTH_EN[m - 1];
@@ -63,6 +84,7 @@ function renderCalendar() {
   const first = new Date(Date.UTC(y, m - 1, 1));
   const start = new Date(first); start.setUTCDate(1 - first.getUTCDay());
   const byDate = {};
+  dayTasks = byDate;
   for (const t of S.tasks) { const d = dateOf(t); if (d) (byDate[d] ||= []).push(t); }
 
   let html = '';
@@ -82,7 +104,7 @@ function renderCalendar() {
     html += `<button class="${cls}" data-date="${key}" role="gridcell" aria-label="${label}" aria-selected="${inMonth && view.day === key}">
       <span class="cell__head"><span class="cell__num">${d.getUTCDate()}</span>${isWedding ? '<span class="cell__wedding">WEDDING</span>' : ''}${more}</span>
       ${inMonth && tasks.length ? `<span class="cell__tasks">${shown.map(t => `
-        <span class="cell-task ${t.status === 'done' ? 'cell-task--done' : ''}" title="${esc(t.title)} · ${OWNER[t.owner] || t.owner}">
+        <span class="cell-task ${t.status === 'done' ? 'cell-task--done' : ''}">
           <i class="dot dot--${t.owner}"></i><span class="cell-task__title">${esc(t.title)}</span></span>`).join('')}</span>` : ''}
     </button>`;
   }
@@ -262,6 +284,11 @@ function openAdd() {
 function bind() {
   $('#prev-month').addEventListener('click', () => shiftMonth(-1));
   $('#next-month').addEventListener('click', () => shiftMonth(1));
+  if (matchMedia('(hover: hover)').matches) {
+    $('#cal-grid').addEventListener('mouseover', (e) => { const c = e.target.closest('[data-date]'); if (c) showTip(c); });
+    $('#cal-grid').addEventListener('mouseleave', hideTip);
+    addEventListener('scroll', hideTip, { passive: true });
+  }
   $('#cal-grid').addEventListener('click', (e) => {
     const c = e.target.closest('[data-date]'); if (!c) return;
     const d = c.dataset.date, [y, m] = d.split('-').map(Number);
