@@ -30,6 +30,13 @@ const statusGroup = (s) => s === 'done' ? 'done' : s === 'in_progress' ? 'in_pro
 let S;                                   // state
 const view = { y: 0, m: 0, day: '', tab: 'monthly', openId: null };
 const F = { ownerM: '', statusM: '', ownerT: '', monthT: '', statusT: '', q: '' };
+// 설명(description)은 메모로 합쳐서 보여줌. 저장하면 메모로 옮겨지고 설명은 비워짐
+const noteOf = (t) => {
+  const desc = (t.description || '').trim(), memo = (t.memo || '').trim();
+  if (!desc) return memo;
+  if (!memo || memo.includes(desc)) return memo || desc;
+  return `${desc}\n${memo}`;
+};
 const matchQ = (t) => !F.q || [t.title, t.description, t.vendor, t.memo, t.id].some(v => String(v ?? '').toLowerCase().includes(F.q));
 
 function toast(msg) {
@@ -66,7 +73,7 @@ function showTip(cell) {
     <ul>${tasks.map(t => `<li class="${t.status === 'done' ? 'tip--done' : ''}">
       <i class="dot dot--${t.owner}"></i>
       <span><b>${esc(t.title)}</b><small>${OWNER[t.owner] || t.owner} · ${STATUS_KO[t.status] || t.status}</small>
-      ${t.description ? `<em>${esc(t.description)}</em>` : ''}</span></li>`).join('')}</ul>`;
+      ${noteOf(t) ? `<em>${esc(noteOf(t))}</em>` : ''}</span></li>`).join('')}</ul>`;
   tip.hidden = false;
   const r = cell.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 8;
   let x = r.right + gap; if (x + w > innerWidth - 8) x = r.left - gap - w;
@@ -146,7 +153,6 @@ function detail(t) {
   const dependents = S.tasks.filter(x => (x.depends_on || []).includes(t.id));
   const dep = (id) => { const o = S.tasks.find(x => x.id === id); return `<button type="button" class="badge ${o?.status === 'done' ? 'badge--done' : 'badge--date'}" data-goto="${id}">${id} ${esc(o?.title || '')}</button>`; };
   return `<form class="detail" data-form="${t.id}">
-    ${t.description ? `<p class="detail__desc">${esc(t.description)}</p>` : ''}
     ${rule && !isShoot ? `<p class="detail__note">실내 촬영일 기준 ${-rule.offset_days / 7}주 전 마감 규칙이 적용됩니다. 촬영일을 확정하면 마감일이 자동 계산됩니다.</p>` : ''}
     ${isShoot ? `<label class="field">실내 촬영일 확정 (관련 준비 마감일 자동 계산)
       <input type="date" name="__shoot_date" value="${S.shoots.indoor?.shoot_date || ''}" max="${S.shoots.indoor?.target_completion_date || ''}"></label>` : ''}
@@ -167,7 +173,7 @@ function detail(t) {
       <label class="field">업체<input name="vendor" value="${esc(t.vendor)}"></label>
       <label class="field">예약 링크<input type="url" name="booking_url" value="${esc(t.booking_url)}" placeholder="https://"></label>
     </div>
-    <label class="field">메모<textarea name="memo">${esc(t.memo)}</textarea></label>
+    <label class="field">메모<textarea name="memo">${esc(noteOf(t))}</textarea></label>
     ${t.depends_on?.length ? `<div class="field">선행 작업<div class="deps">${t.depends_on.map(dep).join('')}</div></div>` : ''}
     ${dependents.length ? `<div class="field">후속 작업<div class="deps">${dependents.map(x => dep(x.id)).join('')}</div></div>` : ''}
     ${t.updated_by ? `<p class="detail__meta">최근 수정 ${esc(t.updated_by)}</p>` : ''}
@@ -250,6 +256,7 @@ function shiftMonth(delta) { const d = new Date(Date.UTC(view.y, view.m - 1 + de
 function saveForm(form) {
   const id = form.dataset.form, fd = new FormData(form), patch = {};
   for (const k of ['status', 'owner', 'priority', 'vendor', 'booking_url', 'memo', 'start_date', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;
+  patch.description = null;   // 설명 내용은 메모 칸에 합쳐져 저장됨
   for (const k of ['estimated_cost_krw', 'actual_cost_krw']) { const v = fd.get(k); patch[k] = v === '' || v === null ? null : Math.max(0, Math.round(+v)); }
   if (patch.start_date && patch.due_date && patch.start_date > patch.due_date) { toast('시작일이 마감일보다 늦습니다'); return; }
   const shoot = fd.has('__shoot_date') ? (fd.get('__shoot_date') || null) : undefined;
@@ -349,7 +356,7 @@ function bind() {
     const fd = new FormData(e.target);
     const task = {
       id: nextId(), title: fd.get('title').trim(), category: fd.get('category'), due_date: fd.get('due_date') || null,
-      status: 'todo', priority: fd.get('priority'), owner: fd.get('owner'), description: fd.get('description').trim() || null,
+      status: 'todo', priority: fd.get('priority'), owner: fd.get('owner'), memo: fd.get('memo').trim() || null,
     };
     if (!task.title) { e.preventDefault(); return; }
     safe(() => store.addTask(task), '할 일을 추가했습니다');
