@@ -106,9 +106,8 @@ function card(t) {
   return `<li class="card ${t.status === 'done' ? 'card--done' : ''}" data-card="${t.id}" ${open ? 'open' : ''}>
     <div class="card__row">${media}
       <button class="card__body" data-expand="${t.id}" aria-expanded="${open}">
-        <span class="card__count">${countdown(t)}</span>
+        <span class="card__top"><span class="card__count">${countdown(t)}</span><span class="card__badges">${badges}</span></span>
         <span class="card__title">${esc(t.title)}</span>
-        <span class="card__badges">${badges}</span>
       </button>
       <span class="card__side">
         <button class="check" role="checkbox" aria-checked="${t.status === 'done'}" data-toggle="${t.id}" aria-label="${esc(t.title)} 완료"><img src="assets/img/icon-check.svg" width="13" height="13" alt=""></button>

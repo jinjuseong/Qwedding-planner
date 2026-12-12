@@ -181,24 +181,25 @@ p, h1, h2, ul { margin: 0; padding: 0; }
 .empty { font-size: 14px; color: var(--ink-3); padding: var(--s3) 2px; list-style: none; }
 
 /* ---------------- Card (Horizontal) — 사진 대신 날짜 블록 ---------------- */
-.card { background: var(--surface); border-radius: var(--radius-card); overflow: hidden; }
-.card__row { display: flex; align-items: stretch; min-height: 112px; }
+.card { background: var(--surface); border-radius: 16px; overflow: hidden; }
+.card__row { display: flex; align-items: stretch; min-height: 68px; }
 .card__media {
-  flex: none; width: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  flex: none; width: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   background: var(--placeholder); color: var(--ink);
 }
-.card__media b { font-family: 'DM Sans', var(--font); font-size: 28px; line-height: 1; font-weight: 900; letter-spacing: -0.85px; font-variant-numeric: tabular-nums; }
-.card__media small { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.card__media b { font-family: 'DM Sans', var(--font); font-size: 20px; line-height: 1; font-weight: 900; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+.card__media small { font-size: 11px; font-weight: 600; color: var(--ink-2); }
 .card__body {
   flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1);
-  padding: var(--s3); background: none; border: 0; text-align: left;
+  justify-content: center; padding: 10px 12px; background: none; border: 0; text-align: left;
 }
-.card__count { font-size: 18px; line-height: 1.2; font-weight: 600; color: var(--primary); }
-.card__title { font-size: 18px; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
+.card__top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.card__count { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--primary); }
+.card__title { font-size: 15px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
 .card--done .card__title { color: var(--ink-3); text-decoration: line-through; }
 .card--done .card__count { color: var(--ink-3); }
-.card__badges { display: flex; gap: var(--s1); align-items: center; flex-wrap: wrap; padding-top: 2px; }
-.card__side { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: var(--s3) 14px var(--s3) 0; }
+.card__badges { display: flex; gap: var(--s1); align-items: center; flex-wrap: wrap; }
+.card__side { flex: none; display: flex; align-items: center; gap: 2px; padding: 0 10px 0 0; }
 
 .check {
   width: 24px; height: 24px; flex: none; border-radius: 9999px; border: 1.5px solid rgba(7, 7, 7, .3); background: var(--bg);
@@ -290,9 +291,7 @@ dialog::backdrop { background: rgba(7, 7, 7, .35); }
   .cell__tasks { flex-direction: row; flex-wrap: wrap; gap: 3px; padding-left: 2px; }
   .cell-task { height: auto; }
   .cell-task__title { display: none; }
-  .card__media { width: 72px; }
-  .card__media b { font-size: 24px; }
-  .card__count, .card__title { font-size: 16px; }
+  .card__media { width: 56px; }
 }
 
 /* ---------------- Sample-data banner ---------------- */
