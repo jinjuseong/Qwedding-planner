@@ -5,52 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our Wedding Planner</title>
   <meta name="description" content="2027.06.05 아펠가모 광화문 — 결혼 준비 월간 캘린더와 체크리스트">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23e9e8e3'/><text x='32' y='45' font-family='Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23181917'>W</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23d63d00'/><text x='32' y='45' font-family='Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23fcfcfc'>W</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <div class="app">
-    <!-- ============ Main: monthly calendar ============ -->
+    <!-- ============ Main: monthly calendar (Tissa · Col 8) ============ -->
     <main class="main">
       <header class="cal-header">
-        <div>
-          <p class="eyebrow">OUR WEDDING PLANNER</p>
-          <h1 class="cal-month-ko" id="month-ko"></h1>
-        </div>
-        <div class="cal-header__right">
-          <p class="cal-month-en" id="month-en"></p>
-          <p class="cal-year" id="month-year"></p>
-          <div class="cal-nav">
-            <button class="round-btn" id="prev-month" aria-label="이전 달"><img src="assets/img/icon-prev.svg" width="19" height="19" alt=""></button>
-            <button class="round-btn" id="next-month" aria-label="다음 달"><img src="assets/img/icon-next.svg" width="19" height="19" alt=""></button>
-          </div>
-        </div>
+        <h1 class="cal-title"><span id="month-en"></span> <span id="month-year"></span></h1>
+        <nav class="cal-nav" aria-label="달 이동">
+          <button class="link-btn" id="prev-month" aria-label="이전 달">‹ Prev</button>
+          <button class="link-btn" id="next-month" aria-label="다음 달">Next ›</button>
+        </nav>
       </header>
       <div class="weekdays" aria-hidden="true">
-        <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
       </div>
       <div class="cal-grid" id="cal-grid" role="grid" aria-label="월간 캘린더"></div>
     </main>
 
-    <!-- ============ Sidebar ============ -->
+    <!-- ============ Sidebar (Tissa · Col 4) ============ -->
     <aside class="side">
+      <div class="side-head">
+        <h2 class="side-title">Plan</h2>
+        <p class="dday" id="dday"></p>
+      </div>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tab-monthly" aria-selected="true" aria-controls="panel-monthly">Monthly</button>
         <button class="tab" role="tab" id="tab-total" aria-selected="false" aria-controls="panel-total">Total</button>
       </div>
+      <div class="search-row">
+        <input class="search" type="search" id="q" placeholder="할 일 검색" aria-label="할 일 검색">
+        <button class="add-btn" id="fab" aria-label="할 일 추가">+ 추가</button>
+      </div>
       <div class="sidebar">
         <section class="panel" id="panel-monthly" role="tabpanel" aria-labelledby="tab-monthly">
-          <div class="side-head">
-            <div>
-              <p class="eyebrow">CHECKLIST</p>
-              <h2 class="side-title">Wedding tasks</h2>
-            </div>
-            <p class="dday" id="dday"></p>
-          </div>
           <div class="progress"><i id="progress-bar"></i></div>
           <p class="total-count" id="month-total"></p>
           <div class="stat-row" id="month-stats"></div>
@@ -64,7 +58,6 @@
         </section>
 
         <section class="panel" id="panel-total" role="tabpanel" aria-labelledby="tab-total" hidden>
-          <h2 class="side-title side-title--total">Total</h2>
           <div class="stat-row stat-row--color" id="total-stats"></div>
           <div class="filter-row filter-row--2">
             <label class="select"><select id="f-owner-t" aria-label="담당 필터"></select></label>
@@ -72,10 +65,6 @@
           </div>
           <div id="total-list"></div>
         </section>
-
-        <div class="fab-wrap">
-          <button class="fab" id="fab" aria-label="할 일 추가"><img src="assets/img/btn-add.svg" width="108" height="108" alt=""></button>
-        </div>
       </div>
     </aside>
   </div>
@@ -83,7 +72,7 @@
   <!-- 모바일 하단 탭바 -->
   <nav class="bnav" aria-label="화면 전환">
     <button class="bnav__tab" data-tab="monthly" aria-current="page">Monthly</button>
-    <button class="bnav__add" id="bnav-add" aria-label="할 일 추가"><img src="assets/img/btn-add.svg" width="60" height="60" alt=""></button>
+    <button class="bnav__add" id="bnav-add" aria-label="할 일 추가">+</button>
     <button class="bnav__tab" data-tab="total">Total</button>
   </nav>
 
@@ -107,7 +96,6 @@
       </div>
     </form>
   </dialog>
-
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="assets/js/app.js"></script>

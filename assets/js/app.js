@@ -11,7 +11,7 @@ const CATEGORY = {
   guest_management: '하객 관리', ceremony: '본식', honeymoon: '신혼여행', budget: '예산', post_wedding: '결혼 후',
 };
 const WD = ['일', '월', '화', '수', '목', '금', '토'];
-const MONTH_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+const MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /* ---------------- Helpers ---------------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -29,7 +29,8 @@ const statusGroup = (s) => s === 'done' ? 'done' : s === 'in_progress' ? 'in_pro
 
 let S;                                   // state
 const view = { y: 0, m: 0, day: '', tab: 'monthly', openId: null };
-const F = { ownerM: '', statusM: '', ownerT: '', priorityT: '' };
+const F = { ownerM: '', statusM: '', ownerT: '', priorityT: '', q: '' };
+const matchQ = (t) => !F.q || [t.title, t.description, t.vendor, t.memo, t.id].some(v => String(v ?? '').toLowerCase().includes(F.q));
 
 function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('toast--show');
@@ -49,14 +50,13 @@ const statusBadge = (t) => `<span class="badge badge--${t.status}">${STATUS[t.st
 function rowsThatFit() {
   if (matchMedia('(max-width: 720px)').matches) return 8;          // 모바일은 점으로 표시
   const grid = $('#cal-grid');
-  const cellH = (grid.clientHeight - 7 * 5) / 6;
-  // 위아래 여백 10+10, 날짜 28, 간격 4 → 할 일 한 줄 14px + 간격 2px
-  return Math.max(3, Math.min(6, Math.floor((cellH - 10 - 28 - 4 - 10 + 2) / 16)));
+  const cellH = ((grid.clientWidth - 6 * 4) / 7) * (140 / 112);   // Tissa Calendar Day 비율 112:140
+  // 위아래 여백 8+8 + 테두리 2, 날짜 배지 28, 간격 4 → 할 일 한 줄 16px + 간격 2px
+  return Math.max(3, Math.min(8, Math.floor((cellH - 18 - 28 - 4 + 2) / 18)));
 }
 
 function renderCalendar() {
   const { y, m } = view, today = todayISO(), maxRows = rowsThatFit();
-  $('#month-ko').textContent = `${m}월`;
   $('#month-en').textContent = MONTH_EN[m - 1];
   $('#month-year').textContent = y;
 
@@ -78,32 +78,42 @@ function renderCalendar() {
     const cap = maxRows;   // "+N건 더"는 날짜 옆에 표시하므로 줄을 차지하지 않음
     const shown = inMonth ? tasks.slice(0, cap) : [];
     const label = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일${tasks.length ? `, 할 일 ${tasks.length}건` : ''}`;
+    const more = inMonth && tasks.length > shown.length ? `<span class="cell__more">+${tasks.length - shown.length}</span>` : '';
     html += `<button class="${cls}" data-date="${key}" role="gridcell" aria-label="${label}" aria-selected="${inMonth && view.day === key}">
-      <span class="cell__num">${pad(d.getUTCDate())}</span>
-      ${key === today && inMonth ? '<span class="cell__today">TODAY</span>' : isWedding ? '<span class="cell__wedding">WEDDING</span>' : ''}
+      <span class="cell__head"><span class="cell__num">${d.getUTCDate()}</span>${isWedding ? '<span class="cell__wedding">WEDDING</span>' : ''}${more}</span>
       ${inMonth && tasks.length ? `<span class="cell__tasks">${shown.map(t => `
-        <span class="cell-task ${t.status === 'done' ? 'cell-task--done' : ''}">
-          <span class="cell-task__title">${esc(t.title)}</span>${ownerBadge(t)}</span>`).join('')}
-        ${tasks.length > shown.length ? `<span class="cell__more">${shown.length ? '+' : ''}${tasks.length - shown.length}건${shown.length ? ' 더' : ''}</span>` : ''}</span>` : ''}
+        <span class="cell-task ${t.status === 'done' ? 'cell-task--done' : ''}" title="${esc(t.title)} · ${OWNER[t.owner] || t.owner}">
+          <i class="dot dot--${t.owner}"></i><span class="cell-task__title">${esc(t.title)}</span></span>`).join('')}</span>` : ''}
     </button>`;
   }
   $('#cal-grid').innerHTML = html;
 }
 
 /* ---------------- Cards ---------------- */
-function card(t, variant) {
+// 카운트다운 (Tissa 카드의 "1 day" 자리)
+function countdown(t) {
+  const d = dateOf(t);
+  if (t.status === 'done') return '완료';
+  if (!d) return '날짜 미정';
+  const n = dayDiff(todayISO(), d);
+  return n > 0 ? `D-${n}` : n === 0 ? '오늘' : `${-n}일 지남`;
+}
+
+function card(t) {
   const d = dateOf(t), open = view.openId === t.id;
-  const lead = variant === 'monthly'
-    ? `<button class="check" role="checkbox" aria-checked="${t.status === 'done'}" data-toggle="${t.id}" aria-label="${esc(t.title)} 완료"><img src="assets/img/icon-check.svg" width="13" height="13" alt=""></button>`
-    : `<span class="date-box">${d ? `<b>${d.slice(8, 10)}</b><small>${weekday(d)}</small>` : '<b>–</b><small>미정</small>'}</span>`;
-  const badges = (variant === 'monthly' ? `<span class="badge badge--date">${d ? md(d) : '날짜 미정'}</span>` : '') +
-    ownerBadge(t) + statusBadge(t) + (t.priority === 'critical' && t.status !== 'done' ? `<span class="badge badge--critical">필수</span>` : '');
+  const media = `<span class="card__media" aria-hidden="true">${d ? `<b>${+d.slice(8, 10)}</b><small>${+d.slice(5, 7)}월 · ${weekday(d)}</small>` : '<b>–</b><small>미정</small>'}</span>`;
+  const badges = ownerBadge(t) + statusBadge(t) + (t.priority === 'critical' && t.status !== 'done' ? `<span class="badge badge--critical">필수</span>` : '');
   return `<li class="card ${t.status === 'done' ? 'card--done' : ''}" data-card="${t.id}" ${open ? 'open' : ''}>
-    <div class="card__row">${lead}
+    <div class="card__row">${media}
       <button class="card__body" data-expand="${t.id}" aria-expanded="${open}">
-        <span class="card__title">${esc(t.title)}</span><span class="card__badges">${badges}</span>
+        <span class="card__count">${countdown(t)}</span>
+        <span class="card__title">${esc(t.title)}</span>
+        <span class="card__badges">${badges}</span>
       </button>
-      <button class="chev" data-expand="${t.id}" aria-label="상세 열기" aria-expanded="${open}"></button>
+      <span class="card__side">
+        <button class="check" role="checkbox" aria-checked="${t.status === 'done'}" data-toggle="${t.id}" aria-label="${esc(t.title)} 완료"><img src="assets/img/icon-check.svg" width="13" height="13" alt=""></button>
+        <button class="chev" data-expand="${t.id}" aria-label="상세 열기" aria-expanded="${open}"></button>
+      </span>
     </div>
     ${open ? detail(t) : ''}
   </li>`;
@@ -168,10 +178,10 @@ function renderMonthly() {
   $('#f-owner-m').innerHTML = opts(OWNER, F.ownerM, '담당 전체');
   $('#f-status-m').innerHTML = opts(STATUS_KO, F.statusM, '상태 전체');
 
-  const list = monthTasks.filter(t => (!view.day || dateOf(t) === view.day) && (!F.ownerM || t.owner === F.ownerM) && (!F.statusM || t.status === F.statusM))
+  const list = monthTasks.filter(t => matchQ(t) && (!view.day || dateOf(t) === view.day) && (!F.ownerM || t.owner === F.ownerM) && (!F.statusM || t.status === F.statusM))
     .sort((a, b) => dateOf(a).localeCompare(dateOf(b)) || a.id.localeCompare(b.id));
-  $('#month-list').innerHTML = list.length ? list.map(t => card(t, 'monthly')).join('')
-    : `<li class="empty">${view.day ? '이 날짜에 할 일이 없습니다.' : '이 달에 할 일이 없습니다.'}</li>`;
+  $('#month-list').innerHTML = list.length ? list.map(t => card(t)).join('')
+    : `<li class="empty">${F.q ? '검색 결과가 없습니다.' : view.day ? '이 날짜에 할 일이 없습니다.' : '이 달에 할 일이 없습니다.'}</li>`;
 }
 
 function statBoxes(tasks) {
@@ -186,14 +196,14 @@ function renderTotal() {
   $('#total-stats').innerHTML = statBoxes(S.tasks);
   $('#f-owner-t').innerHTML = opts(OWNER, F.ownerT, '담당 전체');
   $('#f-priority-t').innerHTML = opts(PRIORITY, F.priorityT, '중요도');
-  const list = S.tasks.filter(t => (!F.ownerT || t.owner === F.ownerT) && (!F.priorityT || t.priority === F.priorityT))
+  const list = S.tasks.filter(t => matchQ(t) && (!F.ownerT || t.owner === F.ownerT) && (!F.priorityT || t.priority === F.priorityT))
     .sort((a, b) => (dateOf(a) || '9999').localeCompare(dateOf(b) || '9999') || a.id.localeCompare(b.id));
   const groups = new Map();
   for (const t of list) { const k = dateOf(t) ? dateOf(t).slice(0, 7) : 'none'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
   $('#total-list').innerHTML = groups.size ? [...groups].map(([k, ts]) => `
     <div class="month-group">
       <p class="month-label">${k === 'none' ? '날짜 미정' : `${k.slice(0, 4)}. ${+k.slice(5)}`}</p>
-      <ul class="task-list">${ts.map(t => card(t, 'total')).join('')}</ul>
+      <ul class="task-list">${ts.map(t => card(t)).join('')}</ul>
     </div>`).join('') : '<p class="empty">조건에 맞는 할 일이 없습니다.</p>';
 }
 
@@ -271,6 +281,7 @@ function bind() {
   $('#f-status-m').addEventListener('change', (e) => { F.statusM = e.target.value; renderMonthly(); });
   $('#f-owner-t').addEventListener('change', (e) => { F.ownerT = e.target.value; renderTotal(); });
   $('#f-priority-t').addEventListener('change', (e) => { F.priorityT = e.target.value; renderTotal(); });
+  $('#q').addEventListener('input', (e) => { F.q = e.target.value.trim().toLowerCase(); renderMonthly(); renderTotal(); });
 
   $('.sidebar').addEventListener('click', (e) => {
     const tog = e.target.closest('[data-toggle]');
