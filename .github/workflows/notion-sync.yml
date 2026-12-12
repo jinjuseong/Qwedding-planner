@@ -1,0 +1,54 @@
+name: Sync from Notion
+
+# 노션 체크리스트 → Supabase(tasks) 동기화
+# 필요: 저장소 Settings → Secrets and variables → Actions
+#   Secret  NOTION_TOKEN          노션 통합 시크릿 (필수)
+#   Secret  SUPABASE_SERVICE_KEY  (선택) 비우면 config.js 의 anon 키 사용
+#   Variable NOTION_DATABASE_ID   (선택) 체크리스트 DB ID가 바뀐 경우에만
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'   # 15분마다 (GitHub 사정에 따라 몇 분 늦을 수 있음)
+  workflow_dispatch:          # Actions 탭에서 "Run workflow" 로 즉시 실행
+
+permissions:
+  contents: write   # data/wedding.json 등 사본 커밋
+  actions: write    # 사본이 바뀌면 배포 워크플로 실행
+
+concurrency:
+  group: notion-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Sync Notion → Supabase
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ vars.NOTION_DATABASE_ID }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node scripts/sync-notion.mjs
+      - name: Commit repository copy
+        id: commit
+        run: |
+          git add data/wedding.json data/notion-sync.json supabase/seed.sql supabase/setup-all.sql
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "notion-sync[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Sync from Notion"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Redeploy site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main

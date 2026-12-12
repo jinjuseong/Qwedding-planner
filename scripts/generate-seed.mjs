@@ -1,6 +1,6 @@
 // data/wedding.json → supabase/seed.sql
 // 사용법: node scripts/generate-seed.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,5 +48,16 @@ out.push(`\ninsert into honeymoon (project_id, route_idea, duration_idea, prefer
 values ('${PID}', ${arr(h.route_idea)}, ${q(h.duration_idea)}, ${q(h.preferred_period)}, ${q(h.departure_constraint)}, ${q(h.prior_commitment)}, ${q(h.prior_commitment_start)}, ${q(h.prior_commitment_end)}, ${q(h.booking_status)});`);
 
 out.push(`commit;\n`);
-writeFileSync(join(root, 'supabase/seed.sql'), out.join('\n'));
+const seed = out.join('\n');
+writeFileSync(join(root, 'supabase/seed.sql'), seed);
+
+// setup-all.sql 의 초기 데이터 부분(자동 생성 표시 줄부터 commit; 까지)도 같은 내용으로 교체
+const setupPath = join(root, 'supabase/setup-all.sql');
+const MARK = '-- 자동 생성 파일: node scripts/generate-seed.mjs';
+if (existsSync(setupPath)) {
+  const setup = readFileSync(setupPath, 'utf8');
+  const at = setup.indexOf(MARK);
+  const end = setup.indexOf('\ncommit;\n', at);
+  if (at >= 0 && end >= 0) writeFileSync(setupPath, setup.slice(0, at) + seed.trimEnd() + setup.slice(end + '\ncommit;'.length));
+}
 console.log(`seed.sql: ${data.tasks.length} tasks, ${deps.length} dependencies`);
