@@ -6,7 +6,7 @@
     "venue": "아펠가모 광화문",
     "timezone": "Asia/Seoul",
     "status": "planning",
-    "last_updated": "2026-12-12",
+    "last_updated": "2026-12-14",
     "estimated_guest_count": 250,
     "budget_target_krw": 20000000,
     "notes": [
@@ -150,23 +150,20 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "27년 설 전?",
-      "booking_url": null,
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-002",
       "title": "결혼 예산 설정",
       "category": "budget",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "식장 2300만(대여+식비), 신혼여행?, 외 비용",
-      "booking_url": null,
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-003",
@@ -176,10 +173,10 @@
       "status": "in_progress",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": "https://docs.google.com/spreadsheets/d/1TjPB0TfNUM2Z8PXkYmBmmi99H9gmjbQH/edit?usp=sharing&ouid=117306056810511390332&rtpof=true&sd=true",
+      "description": "📁 하객리스트_googleDrive",
       "booking_url": "https://docs.google.com/spreadsheets/d/1TjPB0TfNUM2Z8PXkYmBmmi99H9gmjbQH/edit?usp=sharing&ouid=117306056810511390332&rtpof=true&sd=true",
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-004",
@@ -189,10 +186,9 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "(비수기)8/21,8/22 (성수기)10/9",
-      "booking_url": null,
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-005",
@@ -202,10 +198,9 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "다이렉트 웨딩 도움받으면 받고 말면 말고~",
-      "booking_url": null,
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-006",
@@ -215,10 +210,9 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "인기 많고 유명한 홀의 경우 1년 전 예약 어려움 (1년 이상 생각)",
-      "booking_url": null,
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-007",
@@ -228,10 +222,10 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": "https://docs.google.com/spreadsheets/d/1_8J2YuLMNAjoBji7HgIMJyhVG-chpPFp/edit?usp=drivesdk&ouid=117306056810511390332&rtpof=true&sd=true",
+      "description": "아펠가모 광화문 27/06/05 12:30",
       "booking_url": "https://docs.google.com/spreadsheets/d/1_8J2YuLMNAjoBji7HgIMJyhVG-chpPFp/edit?usp=drivesdk&ouid=117306056810511390332&rtpof=true&sd=true",
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-008",
@@ -241,23 +235,22 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": "http://intra.directwed.co.kr/estimate/ofpage or 시선에닿다",
+      "description": "다이렉트 제휴 or 시선에닿다",
       "booking_url": "http://intra.directwed.co.kr/estimate/ofpage",
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-009",
       "title": "웨딩 스냅 예약",
       "category": "outdoor_shoot",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": "http://intra.directwed.co.kr/estimate/ofpage",
+      "description": "다이렉트 제휴",
       "booking_url": "http://intra.directwed.co.kr/estimate/ofpage",
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-010",
@@ -267,23 +260,21 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": "본식용 드메만 진행 http://intra.directwed.co.kr/estimate/ofpage",
+      "description": "본식용 드메만 진행 다이렉트 제휴",
       "booking_url": "http://intra.directwed.co.kr/estimate/ofpage",
-      "memo": "시작 시기: 10~11개월 전"
+      "memo": "시작 시기: 10~11개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-011",
       "title": "버스 대절",
       "category": "guest_management",
-      "due_date": null,
       "status": "done",
       "priority": "medium",
       "owner": "family",
-      "depends_on": [],
       "description": "신랑-부모님이 알아서 진행",
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-012",
@@ -293,36 +284,31 @@
       "status": "done",
       "priority": "medium",
       "owner": "bride",
-      "depends_on": [],
       "description": "27년 3월~ (예식 3개월 전)",
-      "booking_url": null,
-      "memo": "시작 시기: 10~11개월 전"
+      "memo": "시작 시기: 10~11개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-013",
       "title": "버스 간식",
       "category": "guest_management",
-      "due_date": null,
       "status": "done",
       "priority": "medium",
       "owner": "family",
-      "depends_on": [],
       "description": "신랑-부모님이 알아서 진행",
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-014",
       "title": "헤어변형 예약",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "1인 업체가 많아 예약 마감이 빠름",
-      "booking_url": null,
-      "memo": "시작 시기: 10~11개월 전"
+      "memo": "시작 시기: 10~11개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-015",
@@ -332,10 +318,9 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "반타블루 리멘 16.5호 12.5호 다이아 커스텀 / 각인서비스 예정",
-      "booking_url": null,
-      "memo": "시작 시기: 10~11개월 전"
+      "memo": "시작 시기: 10~11개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-016",
@@ -345,10 +330,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "신랑- 다희가 성혼선언문 전달(미정)",
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-017",
@@ -358,10 +342,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "웨딩홀에서 진행 예정이지만 원하는 지인 있을 경우 3개월전 부탁.",
-      "booking_url": null,
-      "memo": "시작 시기: 10~11개월 전"
+      "memo": "시작 시기: 10~11개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-018",
@@ -371,10 +354,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "bride",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-019",
@@ -384,10 +365,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "9월 추석 맞춰서 예정. 2일연차. 5일신행.  9월에 가면 좋을 신혼여행지 셀렉 필요. 3월은 임시 월.",
-      "booking_url": null,
-      "memo": "시작 시기: 10~11개월 전"
+      "memo": "시작 시기: 10~11개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-020",
@@ -397,10 +377,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "bride",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-021",
@@ -410,10 +388,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "groom",
-      "depends_on": [],
       "description": "대여 25, 맞춤 따로",
-      "booking_url": null,
-      "memo": "시작 시기: 9개월 전"
+      "memo": "시작 시기: 9개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-022",
@@ -423,75 +400,61 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "신랑-오정은 언니에게 문의. 부토니에 5개 가능한지. 각 계절마다 꽃 수급 다르기 때문에 여유기간 필요",
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-023",
       "title": "신랑 촬영 대여복 결정",
       "category": "indoor_shoot",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "groom",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 9개월 전"
+      "memo": "시작 시기: 9개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-024",
       "title": "생리 주기 체크",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "bride",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-025",
       "title": "촬영드레스 가봉",
       "category": "indoor_shoot",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "bride",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 9개월 전"
+      "memo": "시작 시기: 9개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-026",
       "title": "성혼선언문, 혼인서약서",
       "category": "ceremony",
-      "due_date": null,
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "신랑-부모님께 확인. 결혼 예배때는 목사님이 선포 후 기도로 마무리.",
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-027",
       "title": "촬영 부케 예약",
       "category": "indoor_shoot",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "원하는 디자인, 느낌 미리 정해서 예약",
-      "booking_url": null,
-      "memo": "시작 시기: 9개월 전"
+      "memo": "시작 시기: 9개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-028",
@@ -501,23 +464,19 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "드레스샵에서 대여할 경우 본식드레스 셀렉 때 같이 셀렉",
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-029",
       "title": "헬퍼 이모님 예약",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 7~8개월 전"
+      "memo": "시작 시기: 7~8개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-030",
@@ -527,10 +486,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "회사, 중계팀?",
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-031",
@@ -540,10 +498,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "보정본 받기까지 오래걸림. 청첩장, 모바일 청첩장도 해야하기에 여유기간 잡고 촬영 필요",
-      "booking_url": null,
-      "memo": "시작 시기: 7~8개월 전"
+      "memo": "시작 시기: 7~8개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-032",
@@ -553,23 +510,19 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "성현에게 부탁. 사례비 필요.",
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-033",
       "title": "경락, 피부과",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 6개월 전"
+      "memo": "시작 시기: 6개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-034",
@@ -579,10 +532,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-035",
@@ -592,10 +543,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "family",
-      "depends_on": [],
       "description": "언제까지 해야하는 지 문의 /제니하우스/ 신랑 - 혼주,여동생1 / 신부 - 혼주,여동생2,남동생(미정)",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-036",
@@ -605,10 +555,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-037",
@@ -618,10 +566,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "family",
-      "depends_on": [],
       "description": "혼담 추가금 없음. 피팅비 무료.",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-038",
@@ -631,10 +578,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1개월 전"
+      "memo": "시작 시기: 1개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-039",
@@ -644,10 +589,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "캄선칭구들~?",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-040",
@@ -657,10 +601,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1개월 전"
+      "memo": "시작 시기: 1개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-041",
@@ -670,10 +612,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "동생 택 1인",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-042",
@@ -683,10 +624,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1개월 전"
+      "memo": "시작 시기: 1개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-043",
@@ -696,23 +635,19 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "미정",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-044",
       "title": "속옷 준비",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1개월 전"
+      "memo": "시작 시기: 1개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-045",
@@ -722,23 +657,19 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "미정",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-046",
       "title": "성혼선언문 연습",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 1개월 전"
+      "memo": "시작 시기: 1개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-047",
@@ -748,23 +679,21 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "송태근 목사님",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-048",
       "title": "예식 후 감사 문자 돌리기",
       "category": "post_wedding",
-      "due_date": null,
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": "https://www.instagram.com/p/Cvwh1DkNjFY/?img_index=1 문자 돌릴 것 미리 준비.",
+      "description": "정보 문자 돌릴 것 미리 준비.",
       "booking_url": "https://www.instagram.com/p/Cvwh1DkNjFY/?img_index=1",
-      "memo": "시작 시기: 예식 이후"
+      "memo": "시작 시기: 예식 이후",
+      "depends_on": []
     },
     {
       "id": "WED-049",
@@ -774,10 +703,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "신랑-사촌, 신부-제부",
-      "booking_url": null,
-      "memo": "시작 시기: 4~5개월 전"
+      "memo": "시작 시기: 4~5개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-050",
@@ -787,10 +715,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-051",
@@ -800,10 +726,8 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-052",
@@ -813,36 +737,28 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-053",
       "title": "본격 다이어트",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-054",
       "title": "피부관리",
       "category": "ceremony",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-055",
@@ -852,10 +768,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "family",
-      "depends_on": [],
       "description": "한복 샵에서 진행",
-      "booking_url": null,
-      "memo": "시작 시기: 3개월 전"
+      "memo": "시작 시기: 3개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-056",
@@ -865,10 +780,9 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "큰 돈 쓰게 되니까 마일리지 적립형으로 사용하면 좋음!",
-      "booking_url": null,
-      "memo": "시작 시기: 1년 전"
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     },
     {
       "id": "WED-057",
@@ -878,10 +792,8 @@
       "status": "planned",
       "priority": "critical",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 예식"
+      "memo": "시작 시기: 예식",
+      "depends_on": []
     },
     {
       "id": "WED-058",
@@ -891,36 +803,31 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "예식 3주전 시안 전달 필요.",
-      "booking_url": null,
-      "memo": "시작 시기: 1개월 전"
+      "memo": "시작 시기: 1개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-059",
       "title": "결혼하면 100만원!",
       "category": "post_wedding",
-      "due_date": null,
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "2027년 혼인지원금 신청!",
-      "booking_url": null,
-      "memo": "시작 시기: 예식 이후"
+      "memo": "시작 시기: 예식 이후",
+      "depends_on": []
     },
     {
       "id": "WED-060",
       "title": "축의대 업체 - 디어데이",
       "category": "guest_management",
-      "due_date": null,
       "status": "todo",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "신부-제부들, 신랑-사촌",
-      "booking_url": null,
-      "memo": "시작 시기: 6개월 전"
+      "memo": "시작 시기: 6개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-061",
@@ -930,10 +837,9 @@
       "status": "planned",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
       "description": "예식 60일전부터 주말 오전 10시 30분 예약 가능, 사전 예약제",
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-062",
@@ -943,10 +849,8 @@
       "status": "done",
       "priority": "medium",
       "owner": "couple",
-      "depends_on": [],
-      "description": null,
-      "booking_url": null,
-      "memo": "시작 시기: 9개월 전"
+      "memo": "시작 시기: 9개월 전",
+      "depends_on": []
     },
     {
       "id": "WED-063",
@@ -956,10 +860,21 @@
       "status": "planned",
       "priority": "medium",
       "owner": "bride",
-      "depends_on": [],
       "description": "신부 - 상체관리",
-      "booking_url": null,
-      "memo": "시작 시기: 1~2개월 전"
+      "memo": "시작 시기: 1~2개월 전",
+      "depends_on": []
+    },
+    {
+      "id": "WED-064",
+      "title": "test",
+      "category": "ceremony",
+      "due_date": "2026-12-09",
+      "status": "in_progress",
+      "priority": "medium",
+      "owner": "couple",
+      "description": "test",
+      "memo": "시작 시기: 1년 전",
+      "depends_on": []
     }
   ]
 }

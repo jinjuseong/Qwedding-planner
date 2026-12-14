@@ -56,16 +56,25 @@ scripts/generate-seed.mjs  wedding.json → seed.sql
 | `honeymoon` | 신혼여행 계획 |
 | `v_task_blockers`, `v_budget_summary` | 막힌 작업 / 예산 집계 뷰 |
 
-## 데이터 수정
-할 일 목록은 웨딩 체크리스트 CSV(열: 항목, 비고, 시작 순서, 완료일, 진행상태)에서 가져옵니다. 결제내역 열은 가져오지 않습니다.
+## 데이터 수정 · 노션 동기화
+할 일 목록의 원본은 노션 「체크리스트」 데이터베이스입니다(열: 항목, 비고, 시작 순서, 완료일, 진행상태). 결제내역 열은 가져오지 않습니다.
+
+**노션 → DB 동기화 (요청할 때 실행, 한 방향)**
+Claude에게 "노션 동기화해줘"라고 요청하면 노션을 읽어 `notion-export.json` 으로 만든 뒤 아래를 실행합니다.
 
 ```bash
-node scripts/import-checklist.mjs 웨딩_체크리스트.csv   # data/wedding.json 의 tasks 교체
-node scripts/generate-seed.mjs                         # supabase/seed.sql 재생성
+node scripts/sync-notion.mjs notion-export.json          # 바뀔 내용 미리보기
+node scripts/sync-notion.mjs notion-export.json --apply  # DB 반영 + data/wedding.json 갱신
+node scripts/generate-seed.mjs                           # supabase/seed.sql 재생성
 ```
 
-- 진행상태: 완료→DONE, 진행중→DOING, 예정→PLANNED, 미지정→TODO
-- 비고 → 설명(첫 URL은 링크 칸에도 저장), 시작 순서 → 메모(`시작 시기: …`), 완료일 → 마감일
-- 분류·담당은 항목 이름으로 자동 지정(예: 혼주 → 가족, 신랑 예복 → 신랑). 화면에서 수정할 수 있습니다.
+- 항목 이름으로 짝지어 비고·시작 순서·완료일·진행상태를 노션 값으로 덮어씁니다. 노션에만 있는 항목은 추가, DB에만 있는 항목은 삭제합니다.
+- 분류·담당·중요도·비용 등 노션에 없는 값은 웹에서 정한 값을 유지합니다.
+- 웹에서 고친 비고·날짜·상태는 다음 동기화 때 노션 값으로 덮어써집니다. 이 네 가지는 노션에서 고쳐 주세요.
+- 노션에서 항목 이름을 바꾸면 기존 항목 삭제 + 새 항목 추가로 처리됩니다.
+
+**CSV에서 한 번에 가져오기**: `node scripts/import-checklist.mjs 웨딩_체크리스트.csv` → `data/wedding.json` 교체
+
+변환 규칙(`scripts/checklist-map.mjs`): 완료→DONE, 진행중→DOING, 예정→PLANNED, 미지정→TODO / 비고의 링크는 글자만 설명에, 첫 링크 주소는 링크 칸에 / 시작 순서 → 메모(`시작 시기: …`) / 완료일 → 마감일 / 새 항목의 분류·담당은 이름으로 자동 지정.
 
 로컬 모드에서는 브라우저 저장값(localStorage `wedding-planner-2027:v1`)을 지우면 새 JSON 이 반영됩니다.
