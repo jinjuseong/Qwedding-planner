@@ -57,6 +57,7 @@ create table if not exists tasks (
   project_id         uuid not null references projects(id) on delete cascade,
   id                 text not null,                  -- e.g. WED-001
   title              text not null,
+  notion_title       text,                           -- 노션 체크리스트의 항목 이름 (웹에서 제목을 바꿔도 동기화 때 짝지음)
   category           task_category not null,
   start_date         date,
   due_date           date,                           -- null = 미정 (임의 확정 금지)
@@ -76,6 +77,7 @@ create table if not exists tasks (
   check (start_date is null or due_date is null or start_date <= due_date)
 );
 create index if not exists tasks_due_idx on tasks (project_id, due_date);
+alter table tasks add column if not exists notion_title text;   -- 이전 버전 DB 업그레이드용
 
 create table if not exists task_dependencies (
   project_id    uuid not null,

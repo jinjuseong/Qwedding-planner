@@ -62,6 +62,7 @@ create table if not exists tasks (
   project_id         uuid not null references projects(id) on delete cascade,
   id                 text not null,                  -- e.g. WED-001
   title              text not null,
+  notion_title       text,                           -- 노션 체크리스트의 항목 이름 (웹에서 제목을 바꿔도 동기화 때 짝지음)
   category           task_category not null,
   start_date         date,
   due_date           date,                           -- null = 미정 (임의 확정 금지)
@@ -81,6 +82,7 @@ create table if not exists tasks (
   check (start_date is null or due_date is null or start_date <= due_date)
 );
 create index if not exists tasks_due_idx on tasks (project_id, due_date);
+alter table tasks add column if not exists notion_title text;   -- 이전 버전 DB 업그레이드용
 
 create table if not exists task_dependencies (
   project_id    uuid not null,
@@ -349,6 +351,7 @@ insert into relative_deadline_rules (project_id, key, label, anchor, offset_days
 
 insert into honeymoon (project_id, route_idea, duration_idea, preferred_period, departure_constraint, prior_commitment, prior_commitment_start, prior_commitment_end, booking_status)
 values ('00000000-0000-4000-8000-000000002027', array['한국', '리스본', '포르투', '스페인']::text[], '약 12박 14일', '2027년 9월 추석 연휴 활용 검토', '결혼 직후 출발하지 않음', '캄보디아 선교', '2027-08-12', '2027-08-16', 'not_booked');
+update tasks set notion_title = title where notion_title is null;
 commit;
 
 -- ---------- 설치 확인 ----------

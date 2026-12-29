@@ -29,9 +29,9 @@ out.push(`insert into project_members (project_id, email, role) values
 out.push(`\ninsert into confirmed_items (project_id, title, sort_order) values`);
 out.push(data.confirmed_items.map((c, i) => `  ('${PID}', ${q(c.title)}, ${i + 1})`).join(',\n') + ';');
 
-const cols = ['id','title','category','start_date','due_date','status','priority','owner','description','estimated_cost_krw','actual_cost_krw','vendor','booking_url','memo'];
+const cols = ['id','title','notion_title','category','start_date','due_date','status','priority','owner','description','estimated_cost_krw','actual_cost_krw','vendor','booking_url','memo'];
 out.push(`\ninsert into tasks (project_id, ${cols.join(', ')}) values`);
-out.push(data.tasks.map(t => `  ('${PID}', ${cols.map(c => q(t[c])).join(', ')})`).join(',\n') + ';');
+out.push(data.tasks.map(t => `  ('${PID}', ${cols.map(c => q(c === 'notion_title' ? t.notion_title ?? t.title : t[c])).join(', ')})`).join(',\n') + ';');
 
 const deps = data.tasks.flatMap(t => (t.depends_on || []).map(d => `  ('${PID}', ${q(t.id)}, ${q(d)})`));
 if (deps.length) out.push(`\ninsert into task_dependencies (project_id, task_id, depends_on_id) values\n${deps.join(',\n')};`);

@@ -154,7 +154,10 @@ function detail(t) {
   const isShoot = rule?.key === 'shoot_day';
   const dependents = S.tasks.filter(x => (x.depends_on || []).includes(t.id));
   const dep = (id) => { const o = S.tasks.find(x => x.id === id); return `<button type="button" class="badge ${o?.status === 'done' ? 'badge--done' : 'badge--date'}" data-goto="${id}">${id} ${esc(o?.title || '')}</button>`; };
+  const renamed = t.notion_title && t.notion_title !== t.title;
   return `<form class="detail" data-form="${t.id}">
+    <label class="field">제목<input name="title" required maxlength="120" value="${esc(t.title)}"></label>
+    ${renamed ? `<p class="detail__note">노션 체크리스트에는 아직 「${esc(t.notion_title)}」(으)로 되어 있어요. 다음 노션 동기화 때 노션 항목 이름도 바꿔요.</p>` : ''}
     ${rule && !isShoot ? `<p class="detail__note">실내 촬영일 기준 ${-rule.offset_days / 7}주 전 마감 규칙이 적용됩니다. 촬영일을 확정하면 마감일이 자동 계산됩니다.</p>` : ''}
     ${isShoot ? `<label class="field">실내 촬영일 확정 (관련 준비 마감일 자동 계산)
       <input type="date" name="__shoot_date" value="${S.shoots.indoor?.shoot_date || ''}" max="${S.shoots.indoor?.target_completion_date || ''}"></label>` : ''}
@@ -251,8 +254,21 @@ function render() { renderCalendar(); renderMonthly(); renderTotal(); renderTabs
 function setMonth(y, m) { view.y = y; view.m = m; render(); }
 function shiftMonth(delta) { const d = new Date(Date.UTC(view.y, view.m - 1 + delta, 1)); setMonth(d.getUTCFullYear(), d.getUTCMonth() + 1); }
 
+// 같은 이름의 할 일이 있으면 노션 동기화(항목 이름으로 짝지음)가 헷갈리므로 막음
+const titleTaken = (title, exceptId) => S.tasks.some(t => t.id !== exceptId && t.title.trim() === title);
+
 function saveForm(form) {
   const id = form.dataset.form, fd = new FormData(form), patch = {};
+  const t = S.tasks.find(x => x.id === id);
+  const title = (fd.get('title') || '').trim();
+  if (!title) return toast('제목을 입력해 주세요');
+  if (title !== t.title) {
+    if (titleTaken(title, id)) return toast('같은 이름의 할 일이 이미 있어요');
+    // DB에 notion_title 칸이 없으면(마이그레이션 전) 노션 동기화 때 항목이 지워질 수 있으므로 막음
+    if (store.mode === 'remote' && !('notion_title' in t)) return toast('제목을 바꾸려면 DB 업데이트가 먼저 필요해요 (supabase/migrations/2026-12-29-task-title-edit.sql)');
+    patch.title = title;
+    if (t.notion_title == null) patch.notion_title = t.title;   // 노션에 있는 원래 이름을 기억해 동기화 때 짝지음
+  }
   for (const k of ['status', 'owner', 'priority', 'vendor', 'booking_url', 'memo', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;   // 시작일·예상 비용은 화면에서 뺐으므로 기존 값 유지
   patch.description = null;   // 설명 내용은 메모 칸에 합쳐져 저장됨
   for (const k of ['actual_cost_krw']) { const v = fd.get(k); patch[k] = v === '' || v === null ? null : Math.max(0, Math.round(+v)); }
@@ -357,6 +373,7 @@ function bind() {
       status: 'todo', priority: fd.get('priority'), owner: fd.get('owner'), memo: fd.get('memo').trim() || null,
     };
     if (!task.title) { e.preventDefault(); return; }
+    if (titleTaken(task.title)) { e.preventDefault(); return toast('같은 이름의 할 일이 이미 있어요'); }
     safe(() => store.addTask(task), '할 일을 추가했습니다');
   });
 
