@@ -76,6 +76,10 @@ create table if not exists tasks (
   check (start_date is null or due_date is null or start_date <= due_date)
 );
 create index if not exists tasks_due_idx on tasks (project_id, due_date);
+-- 노션 자동 동기화용 (supabase/migrations/2026-12-29-notion-auto-sync.sql 참고)
+alter table tasks add column if not exists notion_page_id  text;
+alter table tasks add column if not exists notion_snapshot jsonb;
+create unique index if not exists tasks_notion_page_idx on tasks (notion_page_id) where notion_page_id is not null;
 
 create table if not exists task_dependencies (
   project_id    uuid not null,

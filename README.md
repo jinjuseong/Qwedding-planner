@@ -7,7 +7,7 @@
 - 날짜 칸 클릭 → Monthly 탭이 그 날짜로 필터
 - Monthly 탭: D-day, 이번 달 진행률, todo/doing/done 개수, 일·담당·상태 필터, 완료 체크
 - Total 탭: 전체 todo/doing/done, 담당·중요도 필터, 월별 그룹 목록
-- 카드 펼치기(∨): 설명, 상태·담당·중요도·날짜·비용·업체·예약 링크·메모 편집, 선행/후속 작업 이동, 삭제
+- 카드 펼치기(∨): 제목, 설명, 상태·담당·중요도·날짜·비용·업체·예약 링크·메모 편집, 선행/후속 작업 이동, 삭제
 - + 버튼: 할 일 추가
 
 ## 구조
@@ -56,22 +56,26 @@ scripts/generate-seed.mjs  wedding.json → seed.sql
 | `honeymoon` | 신혼여행 계획 |
 | `v_task_blockers`, `v_budget_summary` | 막힌 작업 / 예산 집계 뷰 |
 
-## 데이터 수정 · 노션 동기화
-할 일 목록의 원본은 노션 「체크리스트」 데이터베이스입니다(열: 항목, 비고, 시작 순서, 완료일, 진행상태). 결제내역 열은 가져오지 않습니다.
+## 노션 자동 동기화 (양방향)
+노션 「체크리스트」 데이터베이스(2027 Wedding 페이지 안)와 웹의 할 일이 자동으로 맞춰집니다.
 
-**노션 → DB 동기화 (요청할 때 실행, 한 방향)**
-Claude에게 "노션 동기화해줘"라고 요청하면 노션을 읽어 `notion-export.json` 으로 만든 뒤 아래를 실행합니다.
+| 방향 | 언제 |
+|---|---|
+| 웹 → 노션 | 웹에서 추가·수정·삭제하면 몇 초 안에 |
+| 노션 → 웹 | 5분마다 |
 
-```bash
-node scripts/sync-notion.mjs notion-export.json          # 바뀔 내용 미리보기
-node scripts/sync-notion.mjs notion-export.json --apply  # DB 반영 + data/wedding.json 갱신
-node scripts/generate-seed.mjs                           # supabase/seed.sql 재생성
-```
+- 맞추는 칸: 항목 ↔ 제목, 비고 ↔ 메모(설명)·예약 링크, 시작 순서 ↔ 메모의 `시작 시기: …` 줄, 완료일 ↔ 마감일, 진행상태 ↔ 상태
+  (완료↔DONE, 진행중↔DOING, 예정↔PLANNED, 미지정↔TODO, 웹의 '가안'은 노션에서 '예정')
+- 분류·담당·중요도·비용·업체·선행 작업은 웹에만 있습니다. 결제내역·500 관계 열은 건드리지 않습니다.
+- 노션 페이지 ID로 짝지으므로 제목을 어느 쪽에서 바꿔도 같은 할 일입니다.
+- 같은 칸을 양쪽에서 고쳤으면 나중에 고친 쪽이 반영됩니다. 웹에서 지우면 노션 페이지는 휴지통으로, 노션에서 지우면 웹에서도 삭제됩니다.
+- 예약 링크가 비고 글에 없으면 노션 비고 끝에 🔗 링크로 붙습니다.
 
-- 항목 이름으로 짝지어 비고·시작 순서·완료일·진행상태를 노션 값으로 덮어씁니다. 노션에만 있는 항목은 추가, DB에만 있는 항목은 삭제합니다.
-- 분류·담당·중요도·비용 등 노션에 없는 값은 웹에서 정한 값을 유지합니다.
-- 웹에서 고친 비고·날짜·상태는 다음 동기화 때 노션 값으로 덮어써집니다. 이 네 가지는 노션에서 고쳐 주세요.
-- 노션에서 항목 이름을 바꾸면 기존 항목 삭제 + 새 항목 추가로 처리됩니다.
+구성
+- 서버 함수 `supabase/functions/notion-sync` (Supabase Edge Function). 노션 토큰은 Supabase 시크릿 `NOTION_TOKEN`
+- DB: `supabase/migrations/2026-12-29-notion-auto-sync.sql` (트리거 + 5분 주기 작업 + `tasks.notion_page_id`)
+- 상태 확인: SQL Editor 에서 `select last_run_at, last_result, last_error from notion_sync_state;`
+- 노션 토큰을 새로 만들면 Supabase 대시보드 → Edge Functions → Secrets 에서 `NOTION_TOKEN` 값만 바꾸면 됩니다.
 
 **CSV에서 한 번에 가져오기**: `node scripts/import-checklist.mjs 웨딩_체크리스트.csv` → `data/wedding.json` 교체
 

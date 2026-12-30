@@ -155,6 +155,7 @@ function detail(t) {
   const dependents = S.tasks.filter(x => (x.depends_on || []).includes(t.id));
   const dep = (id) => { const o = S.tasks.find(x => x.id === id); return `<button type="button" class="badge ${o?.status === 'done' ? 'badge--done' : 'badge--date'}" data-goto="${id}">${id} ${esc(o?.title || '')}</button>`; };
   return `<form class="detail" data-form="${t.id}">
+    <label class="field">제목<input name="title" required maxlength="120" value="${esc(t.title)}"></label>
     ${rule && !isShoot ? `<p class="detail__note">실내 촬영일 기준 ${-rule.offset_days / 7}주 전 마감 규칙이 적용됩니다. 촬영일을 확정하면 마감일이 자동 계산됩니다.</p>` : ''}
     ${isShoot ? `<label class="field">실내 촬영일 확정 (관련 준비 마감일 자동 계산)
       <input type="date" name="__shoot_date" value="${S.shoots.indoor?.shoot_date || ''}" max="${S.shoots.indoor?.target_completion_date || ''}"></label>` : ''}
@@ -253,6 +254,9 @@ function shiftMonth(delta) { const d = new Date(Date.UTC(view.y, view.m - 1 + de
 
 function saveForm(form) {
   const id = form.dataset.form, fd = new FormData(form), patch = {};
+  const title = (fd.get('title') || '').trim();
+  if (!title) return toast('제목을 입력해 주세요');
+  patch.title = title;   // 노션 「체크리스트」 항목 이름도 자동 동기화로 함께 바뀜
   for (const k of ['status', 'owner', 'priority', 'vendor', 'booking_url', 'memo', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;   // 시작일·예상 비용은 화면에서 뺐으므로 기존 값 유지
   patch.description = null;   // 설명 내용은 메모 칸에 합쳐져 저장됨
   for (const k of ['actual_cost_krw']) { const v = fd.get(k); patch[k] = v === '' || v === null ? null : Math.max(0, Math.round(+v)); }
