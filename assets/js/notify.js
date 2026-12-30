@@ -5,7 +5,7 @@
 
 const KEY = 'wedding-planner-2027:notify:v1';
 const MAX = 100;
-export const FIELDS = ['title', 'status', 'owner', 'priority', 'due_date', 'note', 'vendor', 'booking_url', 'actual_cost_krw'];
+export const FIELDS = ['title', 'status', 'owner', 'priority', 'due_date', 'note', 'booking_url'];   // 업체·비용은 화면에서 빠져 비교하지 않음
 
 const pick = (t) => {
   const desc = (t.description || '').trim(), memo = (t.memo || '').trim();
