@@ -317,7 +317,10 @@ td.ttable__due small { display: block; font-size: 11px; color: var(--primary); w
   .cell--extra { display: none; }   /* 다음 달만 있는 마지막 주는 숨겨서 Plan을 위로 */
   .side .tabs, .add-btn { display: none; }
   .panel { overflow: visible; }
-  body.tab-total .main { display: none; }
+  /* Total 탭: 달력은 숨기고 알림 벨만 남김 */
+  body.tab-total .main .weekdays, body.tab-total .cal-grid, body.tab-total .cal-title,
+  body.tab-total .today-btn, body.tab-total .link-btn { display: none; }
+  body.tab-total .cal-header { justify-content: flex-end; }
   body.tab-total .side { margin-top: 0; }
 
   .bnav {
@@ -364,9 +367,17 @@ td.ttable__due small { display: block; font-size: 11px; color: var(--primary); w
   .th-sort { padding: 8px 2px; font-size: 11px; gap: 1px; }
 }
 
+@media (max-width: 480px) {
+  /* 필터가 좁아 글자가 잘리지 않게 두 줄로 */
+  .filter-row { flex-wrap: wrap; row-gap: var(--s2); }
+  .filter-row .filter-label { flex-basis: 100%; }
+  .filter-row--2 .search--inline { flex-basis: 100%; }
+}
 @media (max-width: 360px) {
   .cal-nav { gap: 8px; }
   .today-btn { padding: 0 8px; }
+  .link-btn__txt { display: none; }   /* 아주 좁은 화면: ‹ › 만 */
+  .link-btn { font-size: 20px; padding: 0 4px; text-decoration: none; }
 }
 
 /* ---------------- Sample-data banner ---------------- */

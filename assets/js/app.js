@@ -43,7 +43,7 @@ const noteOf = (t) => {
   if (!memo || memo.includes(desc)) return memo || desc;
   return `${desc}\n${memo}`;
 };
-const matchQ = (t) => !F.q || [t.title, t.description, t.vendor, t.memo, t.id].some(v => String(v ?? '').toLowerCase().includes(F.q));
+const matchQ = (t) => !F.q || [t.title, t.description, t.memo, t.id].some(v => String(v ?? '').toLowerCase().includes(F.q));
 
 function toast(msg) {
   const el = $('#toast'); el.textContent = msg; el.classList.add('toast--show');
@@ -173,10 +173,6 @@ function detail(t) {
     </div>
     <div class="field-row">
       <label class="field">마감일<input type="date" name="due_date" value="${t.due_date || ''}"></label>
-      <label class="field">실제 비용(원)<input type="number" min="0" step="1000" name="actual_cost_krw" value="${t.actual_cost_krw ?? ''}"></label>
-    </div>
-    <div class="field-row">
-      <label class="field">업체<input name="vendor" value="${esc(t.vendor)}"></label>
       <label class="field">예약 링크<input type="url" name="booking_url" value="${esc(t.booking_url)}" placeholder="https://"></label>
     </div>
     <label class="field">메모<textarea class="memo" name="memo" rows="7">${esc(noteOf(t))}</textarea></label>
@@ -393,9 +389,8 @@ function saveForm(form) {
   const title = (fd.get('title') || '').trim();
   if (!title) return toast('제목을 입력해 주세요');
   patch.title = title;   // 노션 「체크리스트」 항목 이름도 자동 동기화로 함께 바뀜
-  for (const k of ['status', 'owner', 'priority', 'vendor', 'booking_url', 'memo', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;   // 시작일·예상 비용은 화면에서 뺐으므로 기존 값 유지
+  for (const k of ['status', 'owner', 'priority', 'booking_url', 'memo', 'due_date']) patch[k] = (fd.get(k) || '').trim() || null;   // 시작일·업체·비용은 화면에서 뺐으므로 DB의 기존 값 유지
   patch.description = null;   // 설명 내용은 메모 칸에 합쳐져 저장됨
-  for (const k of ['actual_cost_krw']) { const v = fd.get(k); patch[k] = v === '' || v === null ? null : Math.max(0, Math.round(+v)); }
   const shoot = fd.has('__shoot_date') ? (fd.get('__shoot_date') || null) : undefined;
   const shootChanged = shoot !== undefined && shoot !== (S.shoots.indoor?.shoot_date || null);
   safe(async () => {
@@ -516,7 +511,8 @@ function bind() {
     const fd = new FormData(e.target);
     const task = {
       id: nextId(), title: fd.get('title').trim(), category: fd.get('category'), due_date: fd.get('due_date') || null,
-      status: 'planned', priority: fd.get('priority'),   // 'todo'(미지정)는 숨김 상태라 새 할 일은 예정으로 owner: fd.get('owner'), memo: fd.get('memo').trim() || null,
+      status: 'planned',   // 'todo'(미지정)는 숨김 상태라 새 할 일은 예정으로
+      priority: fd.get('priority'), owner: fd.get('owner'), memo: fd.get('memo').trim() || null,
     };
     if (!task.title) { e.preventDefault(); return; }
     safe(() => store.addTask(task), '할 일을 추가했습니다');
