@@ -6,7 +6,7 @@ const notifier = createNotifier();
 /* ---------------- Labels ---------------- */
 const OWNER = { couple: '둘이', bride: '신부', groom: '신랑', family: '가족', vendor: '업체' };
 const STATUS = { todo: 'TODO', in_progress: 'DOING', done: 'DONE', planned: 'PLANNED', tentative: '가안' };
-const STATUS_KO = { todo: '할 일', in_progress: '진행 중', done: '완료', planned: '예정', tentative: '가안' };
+const STATUS_KO = { todo: '미지정(숨김)', in_progress: '진행 중', done: '완료', planned: '예정', tentative: '가안' };
 const PRIORITY = { critical: '필수', high: '높음', medium: '보통', low: '낮음' };
 const CATEGORY = {
   venue: '예식장', indoor_shoot: '실내 촬영', outdoor_shoot: '야외 스냅', family: '가족·혼주', invitation: '청첩장',
@@ -27,6 +27,10 @@ const md = (d) => `${d.slice(5, 7)}/${d.slice(8, 10)} ${weekday(d)}`;
 const opts = (map, sel, all) => (all !== undefined ? `<option value="">${all}</option>` : '') +
   Object.entries(map).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v}</option>`).join('');
 const dateOf = (t) => t.due_date || t.start_date || null;   // 캘린더에 놓일 날짜
+// 노션 진행상태 「미지정」(= todo) 인 할 일은 웹에서 숨김. 상세에서 상태를 미지정으로 바꾸면 숨겨짐
+const isShown = (t) => t.status !== 'todo';
+const shownTasks = () => S.tasks.filter(isShown);
+const STATUS_FILTER = Object.fromEntries(Object.entries(STATUS_KO).filter(([k]) => k !== 'todo'));
 const statusGroup = (s) => s === 'done' ? 'done' : s === 'in_progress' ? 'in_progress' : 'todo';
 
 let S;                                   // state
@@ -97,7 +101,7 @@ function renderCalendar() {
   const weeks = Math.ceil((first.getUTCDay() + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7);   // 이 달에 필요한 주 수 (5 또는 6)
   const byDate = {};
   dayTasks = byDate;
-  for (const t of S.tasks) { const d = dateOf(t); if (d) (byDate[d] ||= []).push(t); }
+  for (const t of shownTasks()) { const d = dateOf(t); if (d) (byDate[d] ||= []).push(t); }
 
   let html = '';
   for (let i = 0; i < 42; i++) {
@@ -189,7 +193,7 @@ function detail(t) {
 /* ---------------- Sidebar: Monthly ---------------- */
 function renderMonthly() {
   const prefix = `${view.y}-${pad(view.m)}`;
-  const monthTasks = S.tasks.filter(t => dateOf(t)?.startsWith(prefix));
+  const monthTasks = shownTasks().filter(t => dateOf(t)?.startsWith(prefix));
   const done = monthTasks.filter(t => t.status === 'done').length;
   const d = dayDiff(todayISO(), S.project.wedding_date);
   $('#dday').textContent = d > 0 ? `D-${d}` : d === 0 ? 'D-DAY' : `D+${-d}`;
@@ -204,7 +208,7 @@ function renderMonthly() {
   if (view.day && !dayOpts[view.day]) dayOpts[view.day] = `${+view.day.slice(8)}일 (${weekday(view.day)})`;
   $('#f-day').innerHTML = opts(Object.fromEntries(Object.entries(dayOpts).sort()), view.day, '일 전체');
   $('#f-owner-m').innerHTML = opts(OWNER, F.ownerM, '담당 전체');
-  $('#f-status-m').innerHTML = opts(STATUS_KO, F.statusM, '상태 전체');
+  $('#f-status-m').innerHTML = opts(STATUS_FILTER, F.statusM, '상태 전체');
 
   const list = monthTasks.filter(t => matchQ(t) && (!view.day || dateOf(t) === view.day) && (!F.ownerM || t.owner === F.ownerM) && (!F.statusM || t.status === F.statusM))
     .sort((a, b) => dateOf(a).localeCompare(dateOf(b)) || a.id.localeCompare(b.id));
@@ -221,13 +225,13 @@ function statBoxes(tasks) {
 
 /* ---------------- Sidebar: Total ---------------- */
 function renderTotal() {
-  $('#total-stats').innerHTML = statBoxes(S.tasks);
+  $('#total-stats').innerHTML = statBoxes(shownTasks());
   $('#f-owner-t').innerHTML = opts(OWNER, F.ownerT, '담당 전체');
-  const months = [...new Set(S.tasks.map(t => dateOf(t)?.slice(0, 7) || 'none'))].sort();   // 'none'(날짜 미정)은 맨 뒤
+  const months = [...new Set(shownTasks().map(t => dateOf(t)?.slice(0, 7) || 'none'))].sort();   // 'none'(날짜 미정)은 맨 뒤
   $('#f-month-t').innerHTML = opts(Object.fromEntries(months.map(k => [k, k === 'none' ? '날짜 미정' : `${k.slice(0, 4)}년 ${+k.slice(5)}월`])), F.monthT, '월 전체');
-  $('#f-status-t').innerHTML = opts(STATUS_KO, F.statusT, '상태 전체');
+  $('#f-status-t').innerHTML = opts(STATUS_FILTER, F.statusT, '상태 전체');
   const inMonth = (t) => !F.monthT || (F.monthT === 'none' ? !dateOf(t) : dateOf(t)?.startsWith(F.monthT));
-  const list = S.tasks.filter(t => matchQ(t) && (!F.ownerT || t.owner === F.ownerT) && (!F.statusT || t.status === F.statusT) && inMonth(t))
+  const list = shownTasks().filter(t => matchQ(t) && (!F.ownerT || t.owner === F.ownerT) && (!F.statusT || t.status === F.statusT) && inMonth(t))
     .sort((a, b) => (dateOf(a) || '9999').localeCompare(dateOf(b) || '9999') || a.id.localeCompare(b.id));
   const groups = new Map();
   for (const t of list) { const k = dateOf(t) ? dateOf(t).slice(0, 7) : 'none'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
@@ -327,6 +331,7 @@ function openNotify(open = $('#notify').hidden) {
 function gotoNotice(n) {
   const t = S.tasks.find(x => x.id === n.taskId);
   if (!t) { toast('삭제된 할 일입니다'); return; }
+  if (!isShown(t)) { toast('진행상태가 미지정이라 숨겨진 할 일입니다'); return; }
   openNotify(false);
   const d = dateOf(t);
   if (!d) return gotoTask(t.id);
@@ -357,11 +362,13 @@ function saveForm(form) {
   safe(async () => {
     await store.updateTask(id, patch);
     if (shootChanged) await store.updateShoot('indoor', { shoot_date: shoot, shoot_date_status: shoot ? 'confirmed' : 'undecided' });
-  }, shootChanged && shoot ? '촬영일 기준으로 준비 마감일을 다시 계산했습니다' : '저장했습니다');
+  }, patch.status === 'todo' ? '미지정으로 바꿔 목록에서 숨겼습니다 (노션에서 상태를 바꾸면 다시 보여요)'
+     : shootChanged && shoot ? '촬영일 기준으로 준비 마감일을 다시 계산했습니다' : '저장했습니다');
 }
 
 function gotoTask(id) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
+  if (!isShown(t)) return toast('진행상태가 미지정이라 숨겨진 할 일입니다');
   view.openId = id; view.tab = 'total';
   render();
   document.querySelector(`[data-card="${id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -434,7 +441,7 @@ function bind() {
     if (tog) {
       const t = S.tasks.find(x => x.id === tog.dataset.toggle);
       const done = t.status !== 'done';
-      return safe(() => store.updateTask(t.id, { status: done ? 'done' : 'todo' }), done ? '완료로 표시했습니다' : '할 일로 되돌렸습니다');
+      return safe(() => store.updateTask(t.id, { status: done ? 'done' : 'planned' }), done ? '완료로 표시했습니다' : '예정으로 되돌렸습니다');
     }
     const ex = e.target.closest('[data-expand]');
     if (ex) { view.openId = view.openId === ex.dataset.expand ? null : ex.dataset.expand; renderMonthly(); renderTotal(); return; }
@@ -463,7 +470,7 @@ function bind() {
     const fd = new FormData(e.target);
     const task = {
       id: nextId(), title: fd.get('title').trim(), category: fd.get('category'), due_date: fd.get('due_date') || null,
-      status: 'todo', priority: fd.get('priority'), owner: fd.get('owner'), memo: fd.get('memo').trim() || null,
+      status: 'planned', priority: fd.get('priority'),   // 'todo'(미지정)는 숨김 상태라 새 할 일은 예정으로 owner: fd.get('owner'), memo: fd.get('memo').trim() || null,
     };
     if (!task.title) { e.preventDefault(); return; }
     safe(() => store.addTask(task), '할 일을 추가했습니다');
