@@ -1,4 +1,4 @@
-// 체크리스트(노션 / CSV) 한 행 → tasks 필드 변환 규칙. import-checklist.mjs, sync-notion.mjs 공용
+// 체크리스트(노션 / CSV) 한 행 → tasks 필드 변환 규칙. import-checklist.mjs 용 (supabase/functions/notion-sync 에도 같은 규칙)
 export const STATUS = { '완료': 'done', '진행중': 'in_progress', '예정': 'planned', '미지정': 'todo' };
 
 const CATEGORY = [
