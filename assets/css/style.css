@@ -282,6 +282,34 @@ dialog::backdrop { background: rgba(7, 7, 7, .35); }
 .bnav { display: none; }
 
 /* ---------------- Responsive (≤1100px: 하단 탭바형) ---------------- */
+/* ---------- Total: 정렬되는 표 ---------- */
+.ttable__count { font-size: 13px; color: var(--ink-3); padding: var(--s3) 2px var(--s2); }
+.ttable { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; table-layout: fixed; }
+.ttable thead th { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--border); padding: 0; text-align: left; font-weight: 600; }
+.th-sort { display: flex; align-items: center; gap: 3px; width: 100%; padding: 8px 4px; border: 0; background: none; font: inherit; font-size: 12px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.th-sort i { font-style: normal; font-size: 10px; color: var(--ink-3); }
+.th-sort--on, .th-sort--on i { color: var(--primary); }
+.th-sort:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 4px; }
+.ttable td { padding: 8px 4px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.ttable__check { width: 34px; }
+.ttable__due { width: 70px; }
+.ttable__owner { width: 48px; }
+.ttable__status { width: 70px; }
+.ttable__prio { width: 52px; }
+td.ttable__due b { display: block; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.ttable__due small { display: block; font-size: 11px; color: var(--primary); white-space: nowrap; }
+.trow { cursor: pointer; }
+.trow:hover td { background: var(--surface); }
+.trow--open td { background: var(--surface); border-bottom-color: transparent; }
+.trow__open { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; text-align: left; color: var(--ink); cursor: pointer; overflow-wrap: anywhere; line-height: 1.35; }
+.trow--done .trow__open { color: var(--ink-3); text-decoration: line-through; }
+.trow--done td.ttable__due small { color: var(--ink-3); }
+.trow .check { margin: 0; }
+.prio { font-size: 12px; color: var(--ink-2); }
+.ttable .badge { white-space: nowrap; }
+.trow-detail td { padding: 0 0 var(--s2); background: var(--surface); }
+.trow-detail .detail { display: flex; border-radius: 0 0 12px 12px; }
+
 @media (max-width: 1100px) {
   .app { display: block; padding: var(--s4) max(24px, env(safe-area-inset-right, 0px)) calc(100px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); }
   .side { position: static; max-height: none; margin-top: var(--s4); }
@@ -326,6 +354,14 @@ dialog::backdrop { background: rgba(7, 7, 7, .35); }
   .cell-task { height: auto; }
   .cell-task__title { display: none; }
   .card__media { width: 56px; }
+  .ttable { font-size: 13px; }
+  .ttable td { padding: 8px 3px; }
+  .ttable__check { width: 30px; }
+  .ttable__due { width: 62px; }
+  .ttable__owner { width: 42px; }
+  .ttable__status { width: 60px; }
+  .ttable__prio { width: 40px; }
+  .th-sort { padding: 8px 2px; font-size: 11px; gap: 1px; }
 }
 
 @media (max-width: 360px) {

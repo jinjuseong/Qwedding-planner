@@ -34,7 +34,7 @@ const STATUS_FILTER = Object.fromEntries(Object.entries(STATUS_KO).filter(([k]) 
 const statusGroup = (s) => s === 'done' ? 'done' : s === 'in_progress' ? 'in_progress' : 'todo';
 
 let S;                                   // state
-const view = { y: 0, m: 0, day: '', tab: 'monthly', openId: null };
+const view = { y: 0, m: 0, day: '', tab: 'monthly', openId: null, sortT: { key: 'due', dir: 'asc' } };
 const F = { ownerM: '', statusM: '', ownerT: '', monthT: '', statusT: '', q: '' };
 // 설명(description)은 메모로 합쳐서 보여줌. 저장하면 메모로 옮겨지고 설명은 비워짐
 const noteOf = (t) => {
@@ -232,14 +232,53 @@ function renderTotal() {
   $('#f-status-t').innerHTML = opts(STATUS_FILTER, F.statusT, '상태 전체');
   const inMonth = (t) => !F.monthT || (F.monthT === 'none' ? !dateOf(t) : dateOf(t)?.startsWith(F.monthT));
   const list = shownTasks().filter(t => matchQ(t) && (!F.ownerT || t.owner === F.ownerT) && (!F.statusT || t.status === F.statusT) && inMonth(t))
-    .sort((a, b) => (dateOf(a) || '9999').localeCompare(dateOf(b) || '9999') || a.id.localeCompare(b.id));
-  const groups = new Map();
-  for (const t of list) { const k = dateOf(t) ? dateOf(t).slice(0, 7) : 'none'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
-  $('#total-list').innerHTML = groups.size ? [...groups].map(([k, ts]) => `
-    <div class="month-group">
-      <p class="month-label">${k === 'none' ? '날짜 미정' : `${k.slice(0, 4)}. ${+k.slice(5)}`}</p>
-      <ul class="task-list">${ts.map(t => card(t)).join('')}</ul>
-    </div>`).join('') : '<p class="empty">조건에 맞는 할 일이 없습니다.</p>';
+    .sort(sortTotal);
+  const { key, dir } = view.sortT;
+  const th = (k, label, cls = '') => {
+    const on = key === k;
+    return `<th scope="col" class="${cls}" aria-sort="${on ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}">
+      <button type="button" class="th-sort${on ? ' th-sort--on' : ''}" data-sort="${k}">${label}<i aria-hidden="true">${on ? (dir === 'asc' ? '▲' : '▼') : '↕'}</i></button></th>`;
+  };
+  $('#total-list').innerHTML = list.length ? `
+    <p class="ttable__count">${list.length}건</p>
+    <table class="ttable">
+      <thead><tr>
+        <th scope="col" class="ttable__check"><span class="sr-only">완료</span></th>
+        ${th('due', '마감일', 'ttable__due')}${th('title', '할 일')}${th('owner', '담당', 'ttable__owner')}${th('status', '상태', 'ttable__status')}${th('priority', '중요도', 'ttable__prio')}
+      </tr></thead>
+      <tbody>${list.map(row).join('')}</tbody>
+    </table>` : '<p class="empty">조건에 맞는 할 일이 없습니다.</p>';
+}
+
+// Total 표 정렬: 열 제목을 누르면 오름차순 ↔ 내림차순. 날짜 미정은 항상 맨 아래
+const STATUS_RANK = { in_progress: 0, planned: 1, tentative: 2, done: 3, todo: 4 };
+const PRIORITY_RANK = { critical: 0, high: 1, medium: 2, low: 3 };
+const ko = (a, b) => String(a ?? '').localeCompare(String(b ?? ''), 'ko');
+const byDue = (a, b) => (dateOf(a) || '9999').localeCompare(dateOf(b) || '9999');
+function sortTotal(a, b) {
+  const { key, dir } = view.sortT, sign = dir === 'asc' ? 1 : -1;
+  if (key === 'due') {
+    const da = dateOf(a), db = dateOf(b);
+    if (!da !== !db) return da ? -1 : 1;
+    return sign * (byDue(a, b) || a.id.localeCompare(b.id));
+  }
+  const c = key === 'title' ? ko(a.title, b.title)
+    : key === 'owner' ? ko(OWNER[a.owner] || a.owner, OWNER[b.owner] || b.owner)
+    : key === 'status' ? (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9)
+    : (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9);
+  return sign * c || byDue(a, b) || a.id.localeCompare(b.id);
+}
+
+function row(t) {
+  const d = dateOf(t), open = view.openId === t.id, done = t.status === 'done';
+  return `<tr class="trow${done ? ' trow--done' : ''}${open ? ' trow--open' : ''}" data-card="${t.id}" data-expand="${t.id}">
+      <td class="ttable__check"><button class="check" role="checkbox" aria-checked="${done}" data-toggle="${t.id}" aria-label="${esc(t.title)} 완료"><img src="assets/img/icon-check.svg" width="13" height="13" alt=""></button></td>
+      <td class="ttable__due">${d ? `<b>${d.slice(2, 4)}.${d.slice(5, 7)}.${d.slice(8, 10)}</b>` : '<b>미정</b>'}<small>${countdown(t)}</small></td>
+      <td class="ttable__title"><button type="button" class="trow__open" data-expand="${t.id}" aria-expanded="${open}">${esc(t.title)}</button></td>
+      <td class="ttable__owner">${ownerBadge(t)}</td>
+      <td class="ttable__status"><span class="badge badge--${t.status}">${STATUS_KO[t.status] || t.status}</span></td>
+      <td class="ttable__prio">${t.priority === 'critical' ? `<span class="badge badge--critical">필수</span>` : `<span class="prio">${PRIORITY[t.priority] || ''}</span>`}</td>
+    </tr>${open ? `<tr class="trow-detail"><td colspan="6">${detail(t)}</td></tr>` : ''}`;
 }
 
 function renderTabs() {
@@ -443,6 +482,13 @@ function bind() {
       const done = t.status !== 'done';
       return safe(() => store.updateTask(t.id, { status: done ? 'done' : 'planned' }), done ? '완료로 표시했습니다' : '예정으로 되돌렸습니다');
     }
+    const so = e.target.closest('[data-sort]');
+    if (so) {
+      const k = so.dataset.sort, cur = view.sortT;
+      view.sortT = { key: k, dir: cur.key === k && cur.dir === 'asc' ? 'desc' : 'asc' };
+      return renderTotal();
+    }
+    if (e.target.closest('.trow-detail')) return;   // 펼친 상세 안의 클릭은 행 접기와 무관
     const ex = e.target.closest('[data-expand]');
     if (ex) { view.openId = view.openId === ex.dataset.expand ? null : ex.dataset.expand; renderMonthly(); renderTotal(); return; }
     const go = e.target.closest('[data-goto]');
