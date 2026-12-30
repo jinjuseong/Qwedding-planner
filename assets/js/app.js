@@ -1,5 +1,7 @@
 import { store as remoteOrLocal, LocalStore } from './store.js';
+import { createNotifier } from './notify.js';
 let store = remoteOrLocal;
+const notifier = createNotifier();
 
 /* ---------------- Labels ---------------- */
 const OWNER = { couple: '둘이', bride: '신부', groom: '신랑', family: '가족', vendor: '업체' };
@@ -45,6 +47,7 @@ function toast(msg) {
 }
 async function safe(fn, ok) {
   try { await fn(); if (ok) toast(ok); } catch (e) { console.error(e); toast('저장 실패: ' + (e.message || e)); }
+  notifier.rebase(S.tasks);   // 이 브라우저에서 직접 바꾼 내용은 알림으로 만들지 않음
   render();
 }
 
@@ -246,7 +249,96 @@ function renderTabs() {
   document.body.classList.toggle('tab-total', view.tab === 'total');
 }
 
-function render() { renderCalendar(); renderMonthly(); renderTotal(); renderTabs(); }
+function render() { renderCalendar(); renderMonthly(); renderTotal(); renderTabs(); renderNotify(); }
+
+/* ---------------- Notifications ---------------- */
+const NF_LABEL = { title: '제목', status: '상태', owner: '담당', priority: '중요도', due_date: '마감일', note: '메모', vendor: '업체', booking_url: '예약 링크', actual_cost_krw: '비용' };
+const shortDate = (d) => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '미정';
+function fmtVal(f, v) {
+  if (v === null || v === undefined || v === '') return '없음';
+  if (f === 'status') return STATUS_KO[v] || v;
+  if (f === 'owner') return OWNER[v] || v;
+  if (f === 'priority') return PRIORITY[v] || v;
+  if (f === 'due_date') return shortDate(v);
+  if (f === 'actual_cost_krw') return `${(+v).toLocaleString('ko-KR')}원`;
+  return String(v);
+}
+function changeText(c) {
+  if (['note', 'booking_url', 'title'].includes(c.f)) {
+    if (c.f === 'title') return `제목 변경 <s>${esc(c.from)}</s>`;
+    return !c.from ? `${NF_LABEL[c.f]} 추가` : !c.to ? `${NF_LABEL[c.f]} 삭제` : `${NF_LABEL[c.f]} 수정`;
+  }
+  return `${NF_LABEL[c.f]} <span class="nitem__from">${esc(fmtVal(c.f, c.from))}</span> → <b>${esc(fmtVal(c.f, c.to))}</b>`;
+}
+function ago(isoTime) {
+  const m = Math.round((Date.now() - Date.parse(isoTime)) / 6e4);
+  if (!(m >= 0)) return '';
+  if (m < 1) return '방금';
+  if (m < 60) return `${m}분 전`;
+  const h = Math.round(m / 60); if (h < 24) return `${h}시간 전`;
+  const d = Math.round(h / 24); if (d < 7) return `${d}일 전`;
+  const t = new Date(isoTime); return `${t.getMonth() + 1}/${t.getDate()}`;
+}
+function nItem(n) {
+  const t = S.tasks.find(x => x.id === n.taskId);
+  const gone = !t;
+  const where = n.date ? `${+n.date.slice(5, 7)}월 ${+n.date.slice(8, 10)}일 (${weekday(n.date)})` : '날짜 미정';
+  const lines = n.kind === 'new' ? [`새 할 일 · ${t ? `${OWNER[t.owner] || t.owner} · ${STATUS_KO[t.status] || t.status}` : '삭제됨'}`]
+    : n.changes.slice(0, 3).map(changeText).concat(n.changes.length > 3 ? [`외 ${n.changes.length - 3}건`] : []);
+  return `<li><button type="button" class="nitem ${n.read ? 'nitem--read' : ''}" data-nid="${n.nid}" ${gone ? 'data-gone="1"' : ''}>
+    <i class="nitem__dot" aria-hidden="true"></i>
+    <span class="nitem__main">
+      <span class="nitem__top"><span class="nitem__kind nitem__kind--${n.kind}">${n.kind === 'new' ? 'NEW' : '수정'}</span>
+        <span class="nitem__title">${esc(n.title)}</span></span>
+      <span class="nitem__lines">${lines.map(l => `<span>${l}</span>`).join('')}</span>
+      <span class="nitem__meta"><span class="nitem__date">${gone ? '삭제된 할 일' : where}</span><span>${ago(n.at)}</span></span>
+    </span>
+    <span class="nitem__go" aria-hidden="true">›</span>
+    <span class="sr-only">${n.read ? '읽음' : '안 읽음'}</span>
+  </button></li>`;
+}
+function renderNotify() {
+  if (!S) return;
+  const unread = notifier.unread;
+  const c = $('#bell-count');
+  c.hidden = !unread; c.textContent = unread > 99 ? '99+' : unread;
+  $('#bell').setAttribute('aria-label', unread ? `알림 ${unread}건 안 읽음` : '알림');
+  $('#bell').classList.toggle('bell--on', unread > 0);
+  $('#notify-unread').textContent = unread ? unread : '';
+  $('#notify-all').disabled = !unread;
+  const items = notifier.items;
+  $('#notify-list').innerHTML = items.length ? `<ul class="notify__list">${items.map(nItem).join('')}</ul>`
+    : '<p class="notify__empty">새로 등록되거나 수정된 할 일이 생기면<br>여기에 표시됩니다.</p>';
+}
+function placeNotify() {
+  if (matchMedia('(max-width: 720px)').matches) return;
+  const r = $('#bell').getBoundingClientRect(), p = $('#notify');
+  p.style.top = `${r.bottom + 10 + scrollY}px`;
+  p.style.left = `${Math.max(12, Math.min(r.left - 24, innerWidth - p.offsetWidth - 12))}px`;
+  p.style.setProperty('--arrow', `${r.left + r.width / 2 - parseFloat(p.style.left)}px`);
+}
+function openNotify(open = $('#notify').hidden) {
+  $('#notify').hidden = !open;
+  $('#bell').setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('notify-open', open);
+  if (open) { renderNotify(); placeNotify(); $('#notify-close').focus({ preventScroll: true }); }
+}
+// 알림을 누르면 해당 날짜로 이동하고 카드를 펼침
+function gotoNotice(n) {
+  const t = S.tasks.find(x => x.id === n.taskId);
+  if (!t) { toast('삭제된 할 일입니다'); return; }
+  openNotify(false);
+  const d = dateOf(t);
+  if (!d) return gotoTask(t.id);
+  view.y = +d.slice(0, 4); view.m = +d.slice(5, 7); view.day = d; view.tab = 'monthly'; view.openId = t.id;
+  F.ownerM = ''; F.statusM = '';
+  render();
+  const cell = document.querySelector(`.cell[data-date="${d}"]`);
+  cell?.classList.add('cell--flash'); setTimeout(() => cell?.classList.remove('cell--flash'), 1600);
+  const card = document.querySelector(`#month-list [data-card="${t.id}"]`);
+  card?.classList.add('card--flash'); setTimeout(() => card?.classList.remove('card--flash'), 1600);
+  card?.scrollIntoView({ block: matchMedia('(max-width: 1100px)').matches ? 'start' : 'nearest', behavior: 'smooth' });
+}
 
 /* ---------------- Actions ---------------- */
 function setMonth(y, m) { view.y = y; view.m = m; render(); }
@@ -292,6 +384,19 @@ function openAdd() {
 }
 
 function bind() {
+  $('#bell').addEventListener('click', () => openNotify());
+  $('#notify-close').addEventListener('click', () => openNotify(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#notify').hidden) { openNotify(false); $('#bell').focus(); } });
+  document.addEventListener('click', (e) => {
+    if (!$('#notify').hidden && !e.target.closest('#notify, #bell')) openNotify(false);
+  });
+  $('#notify-all').addEventListener('click', () => { notifier.readAll(); renderNotify(); });
+  $('#notify-list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-nid]'); if (!b) return;
+    const n = notifier.read(b.dataset.nid); renderNotify();
+    if (n) gotoNotice(n);
+  });
+  addEventListener('resize', () => { if (!$('#notify').hidden) placeNotify(); });
   $('#today-btn').addEventListener('click', () => { const t = todayISO(); view.day = ''; setMonth(+t.slice(0, 4), +t.slice(5, 7)); });
   $('#prev-month').addEventListener('click', () => shiftMonth(-1));
   $('#next-month').addEventListener('click', () => shiftMonth(1));
@@ -391,8 +496,9 @@ async function boot() {
       showBanner(`DB 연결이 끊겨 <b>샘플 데이터</b>로 표시 중입니다. 수정 내용은 이 브라우저에만 저장됩니다.<small>${esc(e.message || String(e))}</small>`);
     }
     S = store.state;
+    notifier.sync(S.tasks);
     render();
-    store.subscribe(() => { S = store.state; render(); });
+    store.subscribe(() => { S = store.state; notifier.sync(S.tasks); render(); });
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderCalendar, 150); });
   } catch (e) {
     console.error(e);
